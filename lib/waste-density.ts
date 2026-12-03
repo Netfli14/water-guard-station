@@ -1,4 +1,5 @@
 import type { WaterBody } from "./water-bodies";
+import { riverReaches } from "./river-reaches";
 
 // These colours were measured from the supplied heatmap reference. They are
 // reserved for the scientific layer, not the site's brand or status colours.
@@ -9,31 +10,25 @@ export type DensityScenario = {
   source: "synthetic_example";
   center: { lng: number; lat: number };
   bounds: [number, number, number, number];
+  polygons: (typeof riverReaches)[WaterBody["id"]]["polygons"];
   points: DensityPoint[];
 };
 
 /** A fixed, labelled demonstration, isolated from telemetry and stored reports. */
 export function densityScenario(body: WaterBody): DensityScenario {
-  const { lat, lng } = body.coordinates;
-  const longitudeScale = 1 / Math.cos(lat * Math.PI / 180);
-  const clusters = [
-    { x: -.0040, y: .0022, strength: .36, radius: .0024, count: 24 },
-    { x: -.0005, y: .0002, strength: 1, radius: .0030, count: 66 },
-    { x: .0038, y: -.0020, strength: .54, radius: .0018, count: 30 },
-    { x: .0060, y: -.0032, strength: .22, radius: .0013, count: 16 },
-  ];
-  const points = clusters.flatMap((cluster, c) => Array.from({ length: cluster.count }, (_, i) => {
-    const angle = i * 2.399963229728653 + c * .8;
-    const distance = Math.sqrt((i + .5) / cluster.count) * cluster.radius;
-    return {
-      lng: lng + (cluster.x + Math.cos(angle) * distance) * longitudeScale,
-      lat: lat + cluster.y + Math.sin(angle) * distance * .7,
-      weight: cluster.strength * (.75 + .25 * (1 - distance / cluster.radius)),
-      source: "synthetic_example" as const,
-    };
-  }));
-  return { bodyId: body.id, source: "synthetic_example", center: { lat, lng },
-    bounds: [lng - .013 * longitudeScale, lat - .009, lng + .013 * longitudeScale, lat + .009], points };
+  const { marker, samples, polygons } = riverReaches[body.id];
+  const vertices = polygons.flat(2);
+  const lons = vertices.map(([lng]) => lng);
+  const lats = vertices.map(([, lat]) => lat);
+  const pad = .0001;
+  const bounds: DensityScenario["bounds"] = [Math.min(...lons) - pad, Math.min(...lats) - pad,
+    Math.max(...lons) + pad, Math.max(...lats) + pad];
+  const longitudeScale = Math.cos(marker.lat * Math.PI / 180);
+  const points = samples.map(([lng, lat]) => {
+    const distance = Math.hypot((lng - marker.lng) * longitudeScale, lat - marker.lat);
+    return { lng, lat, weight: .12 + .86 * Math.exp(-.5 * (distance / .0018) ** 2), source: "synthetic_example" as const };
+  });
+  return { bodyId: body.id, source: "synthetic_example", center: marker, bounds, polygons, points };
 }
 
 export function densityGeoJSON(scenario: DensityScenario) {
@@ -43,14 +38,24 @@ export function densityGeoJSON(scenario: DensityScenario) {
   })) };
 }
 
-/** Stable kernel field for the no-WebGL fallback. Its maximum is an index, not kg. */
+/** Project the gradient and river boundaries in the same space as the map tiles. */
+export function densityProjection(bounds: DensityScenario["bounds"], width: number, height: number) {
+  const [west, south, east, north] = bounds;
+  const origin = mapPixel(west, north, 0);
+  const end = mapPixel(east, south, 0);
+  return (lng: number, lat: number) => {
+    const p = mapPixel(lng, lat, 0);
+    return { x: (p.x - origin.x) / (end.x - origin.x) * width, y: (p.y - origin.y) / (end.y - origin.y) * height };
+  };
+}
+
+/** A relative demo index for rasterisation within the river outline. */
 export function densityField(scenario: DensityScenario, width: number, height: number, radius = 13) {
   const field = new Float32Array(width * height);
-  const [west, south, east, north] = scenario.bounds;
+  const project = densityProjection(scenario.bounds, width, height);
   const sigma = Math.max(2, radius), reach = Math.ceil(sigma * 3), denominator = 2 * sigma * sigma;
   for (const point of scenario.points) {
-    const px = (point.lng - west) / (east - west) * width;
-    const py = (north - point.lat) / (north - south) * height;
+    const { x: px, y: py } = project(point.lng, point.lat);
     for (let y = Math.max(0, Math.floor(py - reach)); y < Math.min(height, Math.ceil(py + reach)); y++) {
       for (let x = Math.max(0, Math.floor(px - reach)); x < Math.min(width, Math.ceil(px + reach)); x++) {
         field[y * width + x] += point.weight * Math.exp(-((x - px) ** 2 + (y - py) ** 2) / denominator);

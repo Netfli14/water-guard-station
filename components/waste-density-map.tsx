@@ -12,15 +12,16 @@ const text = (l: Language, ru: string, kz: string, en: string) => l === "RU" ? r
 export default function WasteDensityMap({ language, body }: { language: Language; body: WaterBody }) {
   const scenario = useMemo(() => densityScenario(body), [body]);
   const [showDensity, setShowDensity] = useState(true);
-  const googleURL = `https://www.google.com/maps/search/?api=1&query=${body.coordinates.lat},${body.coordinates.lng}`;
+  const { lat, lng } = scenario.center;
+  const googleURL = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
   return <section className="wg-density-map" aria-label={text(language, `Плотность мусора: ${body.name.RU}`, `Қоқыс тығыздығы: ${body.name.KZ}`, `Waste density: ${body.name.EN}`)}>
     <RasterWaterMap
-      location={body.coordinates}
+      location={scenario.center}
       scenario={scenario}
       showDensity={showDensity}
       language={language}
       footer={attribution => <div className="wg-density-map-meta">
-        <span>{body.coordinates.lat.toFixed(6)}, {body.coordinates.lng.toFixed(6)}</span>
+        <span>{lat.toFixed(6)}, {lng.toFixed(6)}</span>
         {attribution}
         <a href={googleURL} target="_blank" rel="noreferrer">Google Maps<ExternalLink size={13} aria-hidden="true" /></a>
       </div>}

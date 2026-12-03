@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Crosshair, Minus, Plus } from "lucide-react";
 import type { Language } from "@/lib/riverpulse-i18n";
-import { densityField, densityRGB, mapCoordinate, mapPixel, type DensityScenario } from "@/lib/waste-density";
+import { densityField, densityProjection, densityRGB, mapCoordinate, mapPixel, type DensityScenario } from "@/lib/waste-density";
 
 const text = (l: Language, ru: string, kz: string, en: string) => l === "RU" ? ru : l === "KZ" ? kz : en;
 
@@ -108,14 +108,39 @@ export default function RasterWaterMap({ location, scenario, showDensity = false
   useEffect(() => {
     const image = canvas.current, ctx = image?.getContext("2d");
     if (!scenario || !image || !ctx) return;
-    const width = 280, height = 190;
+    const width = 600, height = 600;
     image.width = width; image.height = height;
-    const field = densityField(scenario, width, height, 13), pixels = ctx.createImageData(width, height);
+    const field = densityField(scenario, width, height, 24);
+    const gradient = document.createElement("canvas");
+    gradient.width = width;
+    gradient.height = height;
+    const gradientContext = gradient.getContext("2d");
+    if (!gradientContext) return;
+    const pixels = gradientContext.createImageData(width, height);
+    const colours = Array.from({ length: 256 }, (_, index) => densityRGB(index / 255));
     for (let i = 0; i < field.length; i++) {
-      const colour = densityRGB(field[i]);
-      pixels.data.set([...colour, field[i] < .004 ? 0 : Math.round(Math.min(.94, field[i] * 3) * 255)], i * 4);
+      const colour = colours[Math.round(field[i] * 255)];
+      pixels.data.set([...colour, Math.round(Math.min(.90, field[i] * 4) * 255)], i * 4);
     }
-    ctx.putImageData(pixels, 0, 0);
+    gradientContext.putImageData(pixels, 0, 0);
+
+    // Use the river boundary to clip the gradient and leave islands transparent.
+    const project = densityProjection(scenario.bounds, width, height);
+    ctx.save();
+    ctx.beginPath();
+    for (const polygon of scenario.polygons) {
+      for (const ring of polygon) {
+        ring.forEach(([lng, lat], i) => {
+          const point = project(lng, lat);
+          if (i === 0) ctx.moveTo(point.x, point.y);
+          else ctx.lineTo(point.x, point.y);
+        });
+        ctx.closePath();
+      }
+    }
+    ctx.clip("evenodd");
+    ctx.drawImage(gradient, 0, 0);
+    ctx.restore();
   }, [scenario]);
 
   function pan(dx: number, dy: number) {
@@ -150,9 +175,10 @@ export default function RasterWaterMap({ location, scenario, showDensity = false
     else if (["+", "=", "-"].includes(event.key)) { event.preventDefault(); zoom(event.key === "-" ? -1 : 1); }
   }
 
-  const attribution = basemap === "imagery"
-    ? <a href={imageryService} target="_blank" rel="noreferrer">Esri, Maxar, Earthstar Geographics, GIS User Community</a>
-    : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>;
+  const attribution = <>
+    {basemap === "imagery" && <a href={imageryService} target="_blank" rel="noreferrer">Esri, Maxar, Earthstar Geographics, GIS User Community</a>}
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
+  </>;
 
   return <div ref={host} className="wg-raster-map" data-basemap={basemap} tabIndex={0} role="region" aria-label={text(language, "Карта 2D. Стрелки перемещают карту, плюс и минус меняют масштаб.", "2D карта. Көрсеткілер картаны жылжытады, плюс пен минус масштабты өзгертеді.", "2D map. Arrow keys pan; plus and minus zoom.")} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={event => pointerEnd(event, true)} onLostPointerCapture={event => pointerEnd(event, true)}>
     <div ref={pane} className="wg-raster-pane" aria-hidden="true">

@@ -6,8 +6,9 @@ import { ArrowUpRight, Download, FlaskConical, Layers, Map, MapPin, Radio, Searc
 import { AppLink as Link } from "@/components/app-link";
 import WasteDensityMap from "@/components/waste-density-map";
 import RealWaterMap, { waterStations } from "@/components/real-water-map";
+import { riverMapPosition } from "@/lib/river-reaches";
 import { useRobot } from "@/components/robot-provider";
-import { exampleWeekCSV, exampleWeeks, getWaterBody, waterBodies, waterMetrics, waterPosition, type WaterBody, type WaterBodyId, type WaterMetricKey } from "@/lib/water-bodies";
+import { exampleWeekCSV, exampleWeeks, getWaterBody, waterBodies, waterMetrics, type WaterBody, type WaterBodyId, type WaterMetricKey } from "@/lib/water-bodies";
 import type { Language } from "@/lib/riverpulse-i18n";
 
 const text = (language: Language, ru: string, kz: string, en: string) => language === "RU" ? ru : language === "KZ" ? kz : en;
@@ -79,7 +80,8 @@ export function RiverMapPage({ language }: { language: Language }) {
     return search.includes(query.trim().toLowerCase()) && (!onlyLive || body.robotId && robot.fresh);
   });
   const body = visible.find(item => item.id === selectedId) || visible[0];
-  const position = body ? waterPosition(body, robot.reading?.gps) : null;
+  const gps = layer === "map" ? robot.reading?.gps : null;
+  const position = body ? riverMapPosition(body, gps) : null;
   return <main className="rp-map-page wg-density-page">
     <div className="rp-map-toolbar">
       <div><h1>{text(language, "Две реки. Одна платформа.", "Екі өзен. Бір платформа.", "Two rivers. One platform.")}</h1><p>{text(language, "Сарыколь и Ишим · карта воды и плотности мусора", "Сарыкөл және Есіл · су және қоқыс тығыздығы картасы", "Sarykol and Ishim · water and waste density maps")}</p></div>
@@ -93,15 +95,16 @@ export function RiverMapPage({ language }: { language: Language }) {
         <label className="rp-search"><Search size={17} aria-hidden="true" /><input aria-label={text(language, "Найти реку", "Өзенді табу", "Find a river")} placeholder={text(language, "Ишим / Сарыколь", "Есіл / Сарыкөл", "Ishim / Sarykol")} value={query} onChange={event => setQuery(event.target.value)} /></label>
         <label className="wg-live-filter"><input type="checkbox" checked={onlyLive} onChange={event => setOnlyLive(event.target.checked)} />{text(language, "Только с живыми данными", "Тек нақты уақыт деректері", "Live data only")}</label>
         <p>{text(language, "Водоёмов", "Су айдындары", "Water bodies")}: {visible.length}</p>
-        <div className="wg-river-list">{visible.map(item => <button type="button" key={item.id} className={body?.id === item.id ? "active" : ""} aria-pressed={body?.id === item.id} onClick={() => setSelectedId(item.id)}><MapPin size={17} aria-hidden="true" /><span><b>{item.name[language]}</b><small>{item.robotId ? "RC-01" : text(language, "Точка команды", "Команда нүктесі", "Team location")}</small></span></button>)}</div>
+        <div className="wg-river-list">{visible.map(item => <button type="button" key={item.id} className={body?.id === item.id ? "active" : ""} aria-pressed={body?.id === item.id} onClick={() => setSelectedId(item.id)}><MapPin size={17} aria-hidden="true" /><span><b>{item.name[language]}</b><small>{item.robotId ? "RC-01" : text(language, "Участок Сырдарьи", "Сырдария учаскесі", "Syr Darya reach")}</small></span></button>)}</div>
       </aside>
       {body ? layer === "density" ? <WasteDensityMap key={body.id} language={language} body={body} /> : <RealWaterMap language={language} className="rp-main-map" stations={waterStations.filter(station => station.bodyId === body.id)} /> : <section className="rp-card rp-panel"><h2>{text(language, "Ничего не найдено", "Ештеңе табылмады", "No matching rivers")}</h2><button type="button" className="rp-button secondary" onClick={() => { setQuery(""); setOnlyLive(false); }}>{text(language, "Сбросить фильтры", "Сүзгілерді тазалау", "Reset filters")}</button></section>}
       {body && position && <aside className="rp-card rp-station-panel wg-river-panel">
-        <span className="rp-kicker">{body.robotId ? "RIVERCLEANER RC-01" : text(language, "ТОЧКА КОМАНДЫ", "КОМАНДА НҮКТЕСІ", "TEAM LOCATION")}</span>
-        <h2>{body.name[language]}</h2><p>{body.location[language]}</p>
+        <span className="rp-kicker">{body.robotId ? "RIVERCLEANER RC-01" : text(language, "УЧАСТОК СЫРДАРЬИ", "СЫРДАРИЯ УЧАСКЕСІ", "SYR DARYA REACH")}</span>
+        <h2>{body.name[language]}</h2><p>{body.id === "sarykol" ? text(language, "Участок русла в районе точки команды", "Команда нүктесінің маңындағы өзен учаскесі", "River reach near the team location") : body.location[language]}</p>
         <div className="rp-coordinates"><MapPin size={16} aria-hidden="true" />{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</div>
-        <p>{body.robotId && robot.reading?.gps ? text(language, "Последний GPS робота.", "Роботтың соңғы GPS орны.", "Latest robot GPS.") : text(language, "Координаты заданы командой.", "Координаталарды команда берді.", "Coordinates supplied by the team.")}</p>
-        {layer === "density" && <div className="wg-density-explainer"><Layers size={21} aria-hidden="true" /><h3>{text(language, "Где больше скоплений", "Қай жерде көбірек жиналған", "Where concentrations are higher")}</h3><p>{text(language, "От синего к красному: пример распределения мусора в выбранной зоне. Цвета показывают относительную плотность, а не массу отходов.", "Көктен қызылға дейін: таңдалған аймақтағы қоқыстың таралу мысалы. Түс қалдық массасын емес, салыстырмалы тығыздықты көрсетеді.", "Blue to red shows an example distribution in the selected area. Colours represent relative density, not waste mass.")}</p><span className="wg-demo-badge">{text(language, "Демонстрационный слой", "Демонстрациялық қабат", "Demonstration layer")}</span></div>}
+        {body.id === "sarykol" ? <p>{text(language, "Исходные координаты команды", "Команданың бастапқы координаталары", "Original team coordinates")}<br />{body.coordinates.lat.toFixed(6)}, {body.coordinates.lng.toFixed(6)}</p> :
+          <p>{gps ? text(language, "Последний GPS робота.", "Роботтың соңғы GPS орны.", "Latest robot GPS.") : text(language, "Метка в русле.", "Арнадағы белгі.", "River marker.")}</p>}
+        {layer === "density" && <div className="wg-density-explainer"><Layers size={21} aria-hidden="true" /><h3>{text(language, "Где больше скоплений", "Қай жерде көбірек жиналған", "Where concentrations are higher")}</h3><p>{text(language, "От синего к красному: пример распределения мусора в русле. Цвета показывают относительную плотность, а не массу отходов.", "Көктен қызылға дейін: өзен арнасындағы қоқыстың таралу мысалы. Түс қалдық массасын емес, салыстырмалы тығыздықты көрсетеді.", "Blue to red shows an example distribution within the river channel. Colours represent relative density, not waste mass.")}</p><span className="wg-demo-badge">{text(language, "Демонстрационный слой", "Демонстрациялық қабат", "Demonstration layer")}</span></div>}
         <Link href={`/water/${body.id}`} className="rp-button primary full">{text(language, "Параметры воды", "Су параметрлері", "Water parameters")}</Link>
       </aside>}
     </div>

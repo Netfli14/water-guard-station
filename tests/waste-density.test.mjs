@@ -8,25 +8,44 @@ import ts from 'typescript';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'waterguard-density-'));
 const require = createRequire(import.meta.url);
-for (const name of ['water-bodies', 'waste-density']) {
-  fs.writeFileSync(path.join(root, name + '.cjs'), ts.transpileModule(fs.readFileSync('lib/' + name + '.ts', 'utf8'), {
+fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ type: 'commonjs' }));
+for (const name of ['water-bodies', 'river-reaches', 'waste-density']) {
+  fs.writeFileSync(path.join(root, name + '.js'), ts.transpileModule(fs.readFileSync('lib/' + name + '.ts', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText);
 }
-const { getWaterBody } = require(path.join(root, 'water-bodies.cjs'));
-const { densityScenario, densityGeoJSON, densityField, densityRGB, mapPixel, mapCoordinate } = require(path.join(root, 'waste-density.cjs'));
+const { getWaterBody } = require(path.join(root, 'water-bodies.js'));
+const { riverMapPosition } = require(path.join(root, 'river-reaches.js'));
+const { densityProjection, densityScenario, densityGeoJSON, densityField, densityRGB, mapPixel, mapCoordinate } = require(path.join(root, 'waste-density.js'));
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 
-test('Sarykol density is centred on the supplied coordinates and stays separate from Ishim', () => {
+function insideRing([lng, lat], ring) {
+  let inside = false;
+  for (let i = 1; i < ring.length; i++) {
+    const [aLng, aLat] = ring[i - 1], [bLng, bLat] = ring[i];
+    if ((aLat > lat) !== (bLat > lat) && lng < aLng + (bLng - aLng) * (lat - aLat) / (bLat - aLat)) inside = !inside;
+  }
+  return inside;
+}
+function inWater(point, polygons) {
+  return polygons.some(([outer, ...islands]) => insideRing(point, outer) && !islands.some(ring => insideRing(point, ring)));
+}
+
+test('Both map markers and the density samples lie within the mapped river channel', () => {
   const sarykol = densityScenario(getWaterBody('sarykol'));
   const esil = densityScenario(getWaterBody('esil'));
-  assert.deepEqual(sarykol.center, { lat: 42.53565, lng: 68.288398 });
+  assert.deepEqual(getWaterBody('sarykol').coordinates, { lat: 42.53565, lng: 68.288398 });
+  assert.equal(inWater([68.288398, 42.53565], sarykol.polygons), false);
+  assert.deepEqual(sarykol.center, riverMapPosition(getWaterBody('sarykol')));
+  assert.deepEqual(riverMapPosition(getWaterBody('esil'), { lat: 51, lng: 71 }), { lat: 51, lng: 71 });
   assert.notDeepEqual(sarykol.center, esil.center);
   for (const scenario of [sarykol, esil]) {
     const [west, south, east, north] = scenario.bounds;
     assert.ok(west < scenario.center.lng && scenario.center.lng < east);
     assert.ok(south < scenario.center.lat && scenario.center.lat < north);
+    assert.ok(inWater([scenario.center.lng, scenario.center.lat], scenario.polygons));
     for (const p of scenario.points) {
+      assert.ok(inWater([p.lng, p.lat], scenario.polygons));
       assert.ok(p.lng > west && p.lng < east && p.lat > south && p.lat < north);
       assert.ok(Number.isFinite(p.weight) && p.weight > 0 && p.weight <= 1);
       assert.ok(Math.abs(p.lat - scenario.center.lat) < .01);
@@ -60,7 +79,9 @@ test('the fallback field remains finite, normalised and concentrated around the 
     maximum = Math.max(maximum, value);
   }
   assert.equal(maximum, 1);
-  assert.ok(field[30 * 80 + 40] > field[0] + .5);
+  const project = densityProjection(scenario.bounds, 80, 60);
+  const marker = project(scenario.center.lng, scenario.center.lat);
+  assert.ok(field[Math.floor(marker.y) * 80 + Math.floor(marker.x)] > field[0] + .5);
   assert.deepEqual(densityField({ ...scenario, points: [] }, 20, 10), new Float32Array(200));
 });
 
