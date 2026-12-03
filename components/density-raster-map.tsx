@@ -1,33 +1,69 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Crosshair, Minus, Plus } from "lucide-react";
 import type { Language } from "@/lib/riverpulse-i18n";
 import { densityField, densityRGB, mapCoordinate, mapPixel, type DensityScenario } from "@/lib/waste-density";
 
 const text = (l: Language, ru: string, kz: string, en: string) => l === "RU" ? ru : l === "KZ" ? kz : en;
 
-/** A working map for browsers without WebGL2: the same geographic projection,
- * raster cartography, keyboard/pointer panning and bounded zoom. */
-export default function DensityRasterMap({ scenario, showDensity, language }: { scenario: DensityScenario; showDensity: boolean; language: Language }) {
+type Location = { lat: number; lng: number };
+type Basemap = "imagery" | "street";
+const imageryService = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer";
+const tileSize = 256;
+const initialZoom = 14;
+
+export default function RasterWaterMap({ location, scenario, showDensity = false, language, footer }: {
+  location: Location;
+  scenario?: DensityScenario;
+  showDensity?: boolean;
+  language: Language;
+  footer: (attribution: ReactNode) => ReactNode;
+}) {
+  const { lat, lng } = location;
   const host = useRef<HTMLDivElement>(null), pane = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const centreTile = useRef<HTMLImageElement>(null);
   const drag = useRef<{ pointer: number; x: number; y: number; dx: number; dy: number } | null>(null);
-  const [size, setSize] = useState({ width: 700, height: 580 });
-  const [view, setView] = useState({ ...scenario.center, zoom: 14 });
-  const [tilesLoaded, setTilesLoaded] = useState(false), [tileError, setTileError] = useState(false);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [view, setView] = useState({ lat, lng, zoom: initialZoom });
+  const [basemap, setBasemap] = useState<Basemap>("imagery");
+  const [attempt, setAttempt] = useState(0);
+  const [settled, setSettled] = useState<{ request: string; loaded: boolean }>();
   const center = mapPixel(view.lng, view.lat, view.zoom);
-  const left = center.x - size.width / 2, top = center.y - size.height / 2;
-  const northwest = mapPixel(scenario.bounds[0], scenario.bounds[3], view.zoom);
-  const southeast = mapPixel(scenario.bounds[2], scenario.bounds[1], view.zoom);
-  const team = mapPixel(scenario.center.lng, scenario.center.lat, view.zoom);
-  const tiles = [];
+  const left = center.x - size.width / 2;
+  const top = center.y - size.height / 2;
+  const marker = mapPixel(lng, lat, view.zoom);
+  const heatBounds = scenario?.bounds;
+  const northwest = heatBounds && mapPixel(heatBounds[0], heatBounds[3], view.zoom);
+  const southeast = heatBounds && mapPixel(heatBounds[2], heatBounds[1], view.zoom);
   const count = 2 ** view.zoom;
-  for (let y = Math.max(0, Math.floor(top / 256)); y <= Math.min(count - 1, Math.floor((top + size.height) / 256)); y++) {
-    for (let x = Math.floor(left / 256); x <= Math.floor((left + size.width) / 256); x++) {
-      const wrapped = ((x % count) + count) % count;
-      tiles.push({ id: `${view.zoom}/${wrapped}/${y}`, x: x * 256 - left, y: y * 256 - top });
+  const wrapColumn = (x: number) => ((x % count) + count) % count;
+  const centreColumn = Math.floor(center.x / tileSize);
+  const centreRow = Math.max(0, Math.min(count - 1, Math.floor(center.y / tileSize)));
+  const centreRequest = `${attempt}/${basemap}/${view.zoom}/${centreColumn}/${centreRow}`;
+  const tiles = [];
+  if (size.width > 0 && size.height > 0) {
+    for (let row = Math.max(0, Math.floor(top / tileSize)); row <= Math.min(count - 1, Math.floor((top + size.height) / tileSize)); row++) {
+      for (let column = Math.floor(left / tileSize); column <= Math.floor((left + size.width) / tileSize); column++) {
+        const x = wrapColumn(column);
+        const src = basemap === "imagery"
+          ? `${imageryService}/tile/${view.zoom}/${row}/${x}`
+          : `https://tile.openstreetmap.org/${view.zoom}/${x}/${row}.png`;
+        tiles.push({
+          key: `${attempt}/${basemap}/${view.zoom}/${column}/${row}`,
+          src,
+          x: column * tileSize - left,
+          y: row * tileSize - top,
+        });
+      }
     }
   }
+  const sized = tiles.length > 0;
+  const centreStatus = settled?.request === centreRequest ? (settled.loaded ? "ready" : "failed") : "loading";
+
+  useEffect(() => {
+    setView(current => ({ ...current, lat, lng }));
+  }, [lat, lng]);
 
   useEffect(() => {
     if (!host.current) return;
@@ -40,8 +76,38 @@ export default function DensityRasterMap({ scenario, showDensity, language }: { 
   }, []);
 
   useEffect(() => {
+    if (!sized) return;
+    const tile = centreTile.current;
+    if (!tile) return;
+
+    function complete(loaded: boolean) {
+      if (!loaded && basemap === "imagery") {
+        setBasemap("street");
+      } else {
+        setSettled({ request: centreRequest, loaded });
+      }
+    }
+
+    if (tile.complete) {
+      complete(tile.naturalWidth > 0);
+      return;
+    }
+
+    const timer = window.setTimeout(() => complete(false), 7000);
+    const loaded = () => { window.clearTimeout(timer); complete(true); };
+    const failed = () => { window.clearTimeout(timer); complete(false); };
+    tile.addEventListener("load", loaded);
+    tile.addEventListener("error", failed);
+    return () => {
+      window.clearTimeout(timer);
+      tile.removeEventListener("load", loaded);
+      tile.removeEventListener("error", failed);
+    };
+  }, [sized, centreRequest, basemap]);
+
+  useEffect(() => {
     const image = canvas.current, ctx = image?.getContext("2d");
-    if (!image || !ctx) return;
+    if (!scenario || !image || !ctx) return;
     const width = 280, height = 190;
     image.width = width; image.height = height;
     const field = densityField(scenario, width, height, 13), pixels = ctx.createImageData(width, height);
@@ -84,18 +150,30 @@ export default function DensityRasterMap({ scenario, showDensity, language }: { 
     else if (["+", "=", "-"].includes(event.key)) { event.preventDefault(); zoom(event.key === "-" ? -1 : 1); }
   }
 
-  return <div ref={host} className="wg-raster-map" tabIndex={0} role="region" aria-label={text(language, "Карта 2D. Стрелки перемещают карту, плюс и минус меняют масштаб.", "2D карта. Көрсеткілер картаны жылжытады, плюс пен минус масштабты өзгертеді.", "2D map. Arrow keys pan; plus and minus zoom.")} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={event => pointerEnd(event, true)}>
+  const attribution = basemap === "imagery"
+    ? <a href={imageryService} target="_blank" rel="noreferrer">Esri, Maxar, Earthstar Geographics, GIS User Community</a>
+    : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>;
+
+  return <div ref={host} className="wg-raster-map" data-basemap={basemap} tabIndex={0} role="region" aria-label={text(language, "Карта 2D. Стрелки перемещают карту, плюс и минус меняют масштаб.", "2D карта. Көрсеткілер картаны жылжытады, плюс пен минус масштабты өзгертеді.", "2D map. Arrow keys pan; plus and minus zoom.")} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={event => pointerEnd(event, true)} onLostPointerCapture={event => pointerEnd(event, true)}>
     <div ref={pane} className="wg-raster-pane" aria-hidden="true">
-      {tiles.map(tile => <img className="wg-raster-tile" key={tile.id} src={`https://tile.openstreetmap.org/${tile.id}.png`} alt="" width={256} height={256} draggable={false} onLoad={() => setTilesLoaded(true)} onError={() => setTileError(true)} style={{ transform: `translate(${tile.x}px,${tile.y}px)` }} />)}
-      <canvas ref={canvas} className="wg-raster-heat" style={{ left: northwest.x - left, top: northwest.y - top, width: southeast.x - northwest.x, height: southeast.y - northwest.y, opacity: showDensity ? 1 : 0 }} />
-      <span className="wg-raster-marker" style={{ left: team.x - left, top: team.y - top }} />
+      {tiles.map(tile => <img className="wg-raster-tile" key={tile.key} ref={tile.key === centreRequest ? centreTile : undefined} src={tile.src} alt="" width={tileSize} height={tileSize} draggable={false} style={{ transform: `translate(${tile.x}px,${tile.y}px)` }} />)}
+      {northwest && southeast && <canvas ref={canvas} className="wg-raster-heat" style={{ left: northwest.x - left, top: northwest.y - top, width: southeast.x - northwest.x, height: southeast.y - northwest.y, opacity: showDensity ? 1 : 0 }} />}
+      <span className="wg-raster-marker" style={{ left: marker.x - left + Math.round((center.x - marker.x) / (tileSize * count)) * (tileSize * count), top: marker.y - top }} />
     </div>
     <div className="wg-raster-controls">
       <button type="button" onClick={() => zoom(1)} disabled={view.zoom === 18} aria-label={text(language, "Приблизить", "Үлкейту", "Zoom in")}><Plus size={20} aria-hidden="true" /></button>
       <button type="button" onClick={() => zoom(-1)} disabled={view.zoom === 10} aria-label={text(language, "Отдалить", "Кішірейту", "Zoom out")}><Minus size={20} aria-hidden="true" /></button>
-      <button type="button" onClick={() => setView({ ...scenario.center, zoom: 14 })} aria-label={text(language, "Вернуться к точке команды", "Команда нүктесіне оралу", "Return to the team location")}><Crosshair size={19} aria-hidden="true" /></button>
+      <button type="button" onClick={() => setView({ lat, lng, zoom: initialZoom })} aria-label={text(language, "Вернуться к метке", "Белгіге оралу", "Return to the marker")}><Crosshair size={19} aria-hidden="true" /></button>
     </div>
     <span className="wg-raster-zoom">{text(language, "Масштаб", "Масштаб", "Zoom")} {view.zoom}</span>
-    {tileError && !tilesLoaded && <p className="wg-density-status" role="status">{text(language, "Подложка недоступна. Плотность показана как демо-схема с сохранением координат.", "Карта негізі қолжетімсіз. Тығыздық координаталары сақталған демо-сызбада көрсетілген.", "Basemap unavailable. The georeferenced demo density remains visible.")}</p>}
+    {centreStatus !== "ready" && <div className="wg-density-status">
+      <p role="status">{centreStatus === "failed"
+        ? text(language, "Подложка недоступна", "Карта негізі қолжетімсіз", "Basemap unavailable")
+        : text(language, "Загружаем карту…", "Карта жүктелуде…", "Loading map…")}</p>
+      {centreStatus === "failed" && <button type="button" onClick={() => { setBasemap("imagery"); setAttempt(value => value + 1); }}>
+        {text(language, "Повторить", "Қайталау", "Retry")}
+      </button>}
+    </div>}
+    {footer(attribution)}
   </div>;
 }

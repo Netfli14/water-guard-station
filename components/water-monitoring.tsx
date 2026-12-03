@@ -4,6 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowUpRight, Download, FlaskConical, Layers, Map, MapPin, Radio, Search } from "lucide-react";
 import { AppLink as Link } from "@/components/app-link";
+import WasteDensityMap from "@/components/waste-density-map";
 import RealWaterMap, { waterStations } from "@/components/real-water-map";
 import { useRobot } from "@/components/robot-provider";
 import { exampleWeekCSV, exampleWeeks, getWaterBody, waterBodies, waterMetrics, waterPosition, type WaterBody, type WaterBodyId, type WaterMetricKey } from "@/lib/water-bodies";
@@ -13,7 +14,6 @@ const text = (language: Language, ru: string, kz: string, en: string) => languag
 const locale = (language: Language) => language === "RU" ? "ru-RU" : language === "KZ" ? "kk-KZ" : "en-GB";
 const day = (date: string, language: Language) => new Intl.DateTimeFormat(locale(language), { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 const WeeklyWaterChart = dynamic(() => import("@/components/weekly-water-chart"), { ssr: false });
-const WasteDensityMap = dynamic(() => import("@/components/waste-density-map"), { ssr: false, loading: () => <section className="wg-density-map wg-density-loading" aria-busy="true"><span>Water Guard</span></section> });
 
 function RiverLinks({ language, selected }: { language: Language; selected: WaterBodyId }) {
   return <nav className="wg-river-links" aria-label={text(language, "Выбрать реку", "Өзенді таңдау", "Choose a river")}>
