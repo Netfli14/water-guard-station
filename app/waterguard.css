@@ -421,3 +421,7 @@
 .wg-density-status p {margin:0}
 .wg-density-status button {margin-top:4px;min-height:44px;padding-inline:8px;color:var(--milk);background:transparent;border:1px solid var(--sand);border-radius:6px}
 .wg-raster-map:focus-visible {outline:3px solid var(--terracotta);outline-offset:-3px}
+
+.wg-google-login {
+  margin-bottom: 20px;
+}

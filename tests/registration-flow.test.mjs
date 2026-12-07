@@ -11,7 +11,8 @@ const require = createRequire(import.meta.url);
 fs.symlinkSync(path.resolve('node_modules'), path.join(root, 'node_modules'), 'dir');
 for (const [name, file] of [
   ['portal-auth', 'lib/portal-auth.ts'], ['portal-storage', 'lib/portal-storage.ts'],
-  ['user-auth', 'lib/user-auth.ts'], ['session', 'app/api/portal/session/route.ts'],
+  ['user-auth', 'lib/user-auth.ts'], ['supabase', 'lib/supabase.ts'],
+  ['portal-profiles', 'lib/portal-profiles.ts'], ['session', 'app/api/portal/session/route.ts'],
 ]) {
   const source = fs.readFileSync(file, 'utf8').replaceAll('@/lib/', './');
   fs.writeFileSync(path.join(root, name + '.js'), ts.transpileModule(source, {

@@ -81,3 +81,18 @@ export async function countRecords(collection: string): Promise<number> {
   const row = await db.prepare("SELECT COUNT(*) AS total FROM portal_records WHERE collection = ?").bind(collection).first<{total: number}>();
   return row?.total || 0;
 }
+
+export async function portalStorageConfigured() {
+  return blobConfigured() || Boolean(redisUrl() && redisToken()) || Boolean(await d1());
+}
+
+export async function recordPortalEntry(role: string, visitor: string) {
+  // Counters must not turn a completed registration or sign-in into a failure.
+  try {
+    const createdAt = Date.now();
+    await Promise.all([
+      putRecord(`entries:${role}`, visitor, { createdAt, role }, true),
+      putRecord("visitors", visitor, { createdAt }, true),
+    ]);
+  } catch { console.warn("Water Guard entry counters unavailable"); }
+}

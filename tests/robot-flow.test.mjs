@@ -112,7 +112,7 @@ test('GATT flow connects, subscribes, receives, writes STOP and cleans up',async
  await assert.rejects(()=>client.stop('abcd1234'));
 });
 
-for(const [name,file] of [['portal-storage','lib/portal-storage.ts'],['telemetry-storage','lib/telemetry-storage.ts'],['telemetry-route','app/api/robots/rc-01/telemetry/route.ts'],['admin-login-route','app/api/admin-login/route.ts'],['user-auth-route','app/api/user-auth/route.ts']]){
+for(const [name,file] of [['portal-storage','lib/portal-storage.ts'],['supabase','lib/supabase.ts'],['telemetry-storage','lib/telemetry-storage.ts'],['telemetry-route','app/api/robots/rc-01/telemetry/route.ts'],['admin-login-route','app/api/admin-login/route.ts'],['user-auth-route','app/api/user-auth/route.ts']]){
   const source=fs.readFileSync(file,'utf8').replaceAll('@/lib/','./');
   fs.writeFileSync(path.join(root,name+'.js'),ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 }
@@ -150,7 +150,8 @@ test('HTTP ingestion authenticates, persists and returns the same real packet',a
   process.env.SUPABASE_URL='https://storage.example';process.env.SUPABASE_SERVICE_ROLE_KEY='test-service-role';process.env.ROBOT_INGEST_TOKEN=expected;
   globalThis.fetch=async (url,options)=>{
     assert.ok(String(url).startsWith('https://storage.example/rest/v1/robot_telemetry'));
-    assert.equal(options.headers.authorization,'Bearer test-service-role');
+    assert.equal(options.headers.get('authorization'),'Bearer test-service-role');
+    assert.equal(options.headers.get('apikey'),'test-service-role');
     if(options.method==='POST'){stored=JSON.parse(options.body);return new Response(null,{status:201})}
     return Response.json(stored?[{payload:stored.payload,received_at:stored.received_at}]:[]);
   };

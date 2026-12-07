@@ -1,7 +1,15 @@
-import type { NextRequest } from "next/server";
+import type { NextRequest, NextResponse } from "next/server";
 export type PortalRole = "user" | "admin" | "jury";
-export type PortalSession = { role: PortalRole; id: string; email?: string; expiresAt: number };
+export type PortalSession = { role: PortalRole; id: string; email?: string; displayName?: string; expiresAt: number };
 export const SESSION_COOKIE = "waterguard_session", VISITOR_COOKIE = "waterguard_visitor";
+export const SESSION_SECONDS = 8 * 3600;
+export const portalCookieOptions = {
+  httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/",
+};
+export function setPortalCookies(response: NextResponse, token: string, visitor: string) {
+  response.cookies.set(SESSION_COOKIE, token, { ...portalCookieOptions, maxAge: SESSION_SECONDS });
+  response.cookies.set(VISITOR_COOKIE, visitor, { ...portalCookieOptions, maxAge: 365 * 86400 });
+}
 const encoder = new TextEncoder();
 const secret = () => process.env.PORTAL_SESSION_SECRET || process.env.ADMIN_SESSION_SECRET;
 const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");

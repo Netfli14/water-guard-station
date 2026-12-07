@@ -34,7 +34,17 @@ The automated tests use a mocked Bluetooth adapter to test packet fragmentation,
 
 Import this repository with the Next.js preset. `vercel.json` selects `pnpm vercel-build`. Set optional Google Maps configuration and the server values documented in `.env.example` in Vercel's environment settings. Never commit `.env.local`, `firmware/esp32/config.h` or gateway tokens.
 
-`ADMIN_PASSWORD` and a random `ADMIN_SESSION_SECRET` protect the operator dashboard. Real user registration on Vercel requires `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Telemetry storage additionally requires `SUPABASE_SERVICE_ROLE_KEY` and `ROBOT_INGEST_TOKEN`. On Sites, the same routes can use D1. An unconfigured database never grants a simulated user session.
+`ADMIN_PASSWORD` and a random `ADMIN_SESSION_SECRET` protect the operator dashboard. The portal uses `PORTAL_SESSION_SECRET` and an operator code from `WATERGUARD_ADMIN_CODE` (or `ADMIN_PASSWORD`). Keep the durable store connected for reports, counters and legacy accounts.
+
+### Supabase and Google sign-in
+
+1. Use a Supabase Free project. In its SQL Editor, run [docs/supabase-telemetry.sql](docs/supabase-telemetry.sql). It creates private tables for user profiles and RC-01 packets.
+2. In Google Cloud, configure a Web application OAuth client. Use the public app origin for Authorized JavaScript origins and the exact Supabase callback URL shown under **Authentication → Sign In / Providers → Google** for the authorized redirect URI. Add the OAuth client ID and secret to that Google provider in Supabase. Google login uses the normal Google account name and email.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to the public app origin and add the exact app callback to Redirect URLs, for example `https://water-guard-station.vercel.app/api/portal/google/callback`.
+4. In Vercel, set `WATERGUARD_SITE_URL` to that origin, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and `SUPABASE_GOOGLE_AUTH_ENABLED=true`. Use a random `WATERGUARD_ADMIN_CODE` of at least 16 characters. Set a separate `ROBOT_INGEST_TOKEN` of at least 32 characters for direct ESP32 HTTPS uploads, and set the same token in the device configuration. For earlier installations that accepted the built-in operator code, rotate the portal signing secret at rollout so old operator cookies expire.
+5. Redeploy after adding the variables. Verify Google login on the configured domain and check that the profile appears in `waterguard_profiles`. Connect RC-01 and verify `robot_telemetry` receives packets.
+
+Existing email/password portal accounts keep their ID and migrate into Supabase after the next successful password login. Google and password identities remain separate even when they use the same email. Existing accounts without a supplied name can still sign in. Keep Supabase and robot secrets in server settings.
 
 ## Access and community reports
 
