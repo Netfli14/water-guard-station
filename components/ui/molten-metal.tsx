@@ -28,6 +28,7 @@ export interface MoltenMetalProps {
   mouseInteraction?: boolean;
   mouseStrength?: number;
   flareOnClick?: boolean;
+  onUnavailable?: () => void;
   paused?: boolean;
   dpr?: number;
   className?: string;
@@ -288,6 +289,7 @@ export default function MoltenMetal({
   mouseInteraction = true,
   mouseStrength = 0.5,
   flareOnClick = true,
+  onUnavailable,
   paused = false,
   dpr = 2,
   className = '',
@@ -346,6 +348,7 @@ export default function MoltenMetal({
     });
     if (!gl) {
       canvas.remove();
+      onUnavailable?.();
       return undefined;
     }
 
@@ -354,6 +357,7 @@ export default function MoltenMetal({
     const program = gl.createProgram();
     if (!vertex || !fragment || !program) {
       canvas.remove();
+      onUnavailable?.();
       return undefined;
     }
     gl.attachShader(program, vertex);
@@ -365,6 +369,7 @@ export default function MoltenMetal({
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       gl.deleteProgram(program);
       canvas.remove();
+      onUnavailable?.();
       return undefined;
     }
     const names = [
@@ -624,6 +629,7 @@ export default function MoltenMetal({
     };
 
     const onContextLost = () => {
+      onUnavailable?.();
       cancelAnimationFrame(state.raf);
       delete container.dataset.ready;
     };
@@ -660,7 +666,7 @@ export default function MoltenMetal({
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       canvas.remove();
     };
-  }, []);
+  }, [onUnavailable]);
 
   return <div ref={containerRef} className={[ROOT, className].filter(Boolean).join(' ')} style={style} />;
 }

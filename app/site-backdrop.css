@@ -21,7 +21,7 @@ body { isolation: isolate; }
   position: absolute;
   inset: -7%;
   background: url("/assets/molten-still.webp") center / cover;
-  opacity: .66;
+  opacity: .85;
 }
 .wg-metal:has([data-ready="true"])::before { opacity: 0; }
 .wg-metal::after {
@@ -31,11 +31,16 @@ body { isolation: isolate; }
   background: linear-gradient(100deg, rgba(15,23,42,.81), rgba(15,23,42,.60) 43%, rgba(15,23,42,.27) 80%, rgba(15,23,42,.46));
 }
 html.dark .wg-metal::after { background: linear-gradient(100deg, #090f1de8, #090f1d69); }
-@media (prefers-reduced-motion: no-preference) {
-  .wg-metal:not(:has([data-ready="true"]))::before { animation: wg-metal-drift 18s ease-in-out infinite alternate; }
-  .wg-metal[data-paused="true"]::before { animation-play-state: paused; }
+.wg-metal-film {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 }
-@keyframes wg-metal-drift { to { transform: translate(2%, -2%) scale(1.06); } }
+.wg-metal-glint {
+  position:absolute; width:clamp(140px,20vw,300px); aspect-ratio:1;
+  left:-100vw; top:-100vh; translate:-50% -50%; opacity:.05;
+  background:radial-gradient(ellipse, var(--sand), transparent 63%);
+}
+.wg-metal[data-paused="true"] .wg-metal-glint { display:none; }
+@media (prefers-reduced-motion: reduce) { .wg-metal-glint { display:none; } }
 @media (prefers-reduced-motion: reduce) {
   .rp-header-actions .wg-motion-toggle { display: none; }
 }
