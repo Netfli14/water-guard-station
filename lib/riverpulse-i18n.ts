@@ -6,6 +6,7 @@ const messages: Record<string, Record<Language, string>> = {
   "nav.map": {RU:"Карта",KZ:"Карта",EN:"Map"},
   "nav.water": {RU:"Водоёмы",KZ:"Су айдындары",EN:"Water bodies"},
   "nav.robots": {RU:"Роботы",KZ:"Роботтар",EN:"Robots"},
+  "nav.tilt": {RU:"Наклон",KZ:"Көлбеу",EN:"Tilt"},
   "nav.analytics": {RU:"Аналитика",KZ:"Аналитика",EN:"Analytics"},
   "nav.reports": {RU:"Обращения",KZ:"Өтініштер",EN:"Reports"},
   "nav.learn": {RU:"Обучение",KZ:"Оқу",EN:"Learn"},

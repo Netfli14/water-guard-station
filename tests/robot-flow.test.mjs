@@ -20,11 +20,14 @@ const userAuth=require(path.join(root,'user-auth.js'));
 after(()=>fs.rmSync(root,{recursive:true,force:true}));
 const packet={robotId:'rc-01',bootId:'real-device-boot',seq:4,battery:72,ph:7.2,gps:{lat:51.1497,lng:71.4183}};
 test('valid sensor packet, missing readings stay absent',()=>{
+  const attitude={roll:12.4,pitch:-6.8};
   assert.equal(validateTelemetry(packet).ph,7.2);
+  assert.equal(validateTelemetry({robotId:'rc-01',seq:0}).attitude,undefined);
   assert.equal(validateTelemetry({robotId:'rc-01',seq:0}).turbidity,undefined);
+  assert.deepEqual(validateTelemetry({...packet,attitude}).attitude,attitude);
 });
 test('reject foreign robots, implausible values and unknown data',()=>{
- for(const invalid of [{...packet,robotId:'rc-02'},{...packet,battery:101},{...packet,ph:15},{...packet,gps:{lat:100,lng:0}},{...packet,waterQuality:94}])assert.throws(()=>validateTelemetry(invalid));
+ for(const invalid of [{...packet,robotId:'rc-02'},{...packet,battery:101},{...packet,ph:15},{...packet,gps:{lat:100,lng:0}},{...packet,waterQuality:94},{...packet,attitude:{roll:0,pitch:91}}])assert.throws(()=>validateTelemetry(invalid));
 });
 test('reassemble BLE 20-byte chunks with multiple packets',()=>{
  const decoder=new TelemetryDecoder();const encoded=new TextEncoder().encode(JSON.stringify(packet)+'\n'+JSON.stringify({...packet,seq:5})+'\n');let result=[];

@@ -17,11 +17,12 @@ import {Switch} from "@/components/ui/switch";
 import RealWaterMap from "@/components/real-water-map";
 import {RiverMapPage,WaterBodyPage,WeeklyAnalytics} from "@/components/water-monitoring";
 import {useRobot} from "@/components/robot-provider";
+import {RobotTiltPage} from "@/components/robot-tilt";
 import {RobotCamera} from "@/components/robot-camera";
 import {t,type Language} from "@/lib/riverpulse-i18n";
 import type {Reading} from "@/lib/robot-protocol";
 const loc=(language:Language,ru:string,kz:string,en:string)=>language==="RU"?ru:language==="KZ"?kz:en;
-const routes=[["nav.home","/"],["nav.map","/map"],["nav.water","/water/esil"],["nav.robots","/robots/rc-01"],["nav.analytics","/analytics"],["nav.reports","/reports"],["nav.learn","/learn"],["nav.about","/about"]] as const;
+const routes=[["nav.home","/"],["nav.map","/map"],["nav.water","/water/esil"],["nav.robots","/robots/rc-01"],["nav.tilt","/robots/rc-01/tilt"],["nav.analytics","/analytics"],["nav.reports","/reports"],["nav.learn","/learn"],["nav.about","/about"]] as const;
 const value=(n:number|null|undefined,unit="")=>typeof n==="number"?`${n}${unit?" "+unit:""}`:"—";
 function Brand(){return <Link className="rp-brand" href="/"><Image src="/water-guard-logo.webp" alt="Water Guard" width={164} height={40} unoptimized/></Link>}
 function Header({language,setLanguage,theme,setTheme}:{language:Language;setLanguage:(l:Language)=>void;theme:string;setTheme:(s:string)=>void}){
@@ -77,6 +78,7 @@ function AppRouter({language}:{language:Language}){
  if(session.role==="user"&&!["/dashboard","/map","/water/esil","/water/sarykol","/analytics","/reports"].includes(path))return <UserDashboard language={language} email={session.email||""}/>;
  if(path==="/map")return <MapPage language={language}/>;
  if(path==="/water/esil"||path==="/water/sarykol")return <WaterPage language={language} id={path.split("/")[2]}/>;
+ if(path==="/robots/rc-01/tilt")return <RobotTiltPage language={language}/>;
  if(path==="/robots/rc-01")return <RobotPage language={language}/>;
  if(path==="/analytics")return <AnalyticsPage language={language}/>;
  if(path==="/reports")return <ReportsPage language={language}/>;

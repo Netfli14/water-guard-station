@@ -14,6 +14,10 @@ export const telemetrySchema = z.object({
   ph: number(0,14), turbidity: number(0,10000), oxygen: number(0,50),
   conductivity: number(0,200000), collectedKg: number(0,100000),
   gps: z.object({lat:z.number().finite().min(-90).max(90),lng:z.number().finite().min(-180).max(180)}).nullable().optional(),
+  attitude: z.object({
+    roll: z.number().finite().min(-180).max(180),
+    pitch: z.number().finite().min(-90).max(90),
+  }).strict().nullable().optional(),
   status: z.enum(["idle","working","charging","stopped"]).optional(),
   ack: z.object({id:z.string().max(80),command:z.literal("stop"),ok:z.boolean()}).optional(),
 }).strict();

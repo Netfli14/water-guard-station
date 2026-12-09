@@ -29,6 +29,7 @@ function browser(pathname='/'){
 
 test('every public and protected RiverPulse view has a local destination',()=>{
   assert.ok(APP_PATHS.includes('/water/sarykol'));
+  assert.ok(APP_PATHS.includes('/robots/rc-01/tilt'));
   for(const pathname of APP_PATHS)assert.equal(appDestination(pathname,origin+'/'),pathname);
 });
 test('unrelated URLs, API endpoints, external links and anchors use normal browser navigation',()=>{
