@@ -1,14 +1,6 @@
 body:has(.tilt-workspace) {
-  --bg: #0f172a;
-  --surface: #151f34;
-  --surface-2: #1e2941;
-  --heading: #f2dfb7;
-  --text: var(--heading);
-  --muted: #c4b79e;
-  --border: #625d58;
-  --primary: var(--heading);
-  --tilt-accent: #ff4da6;
-  --tilt-accent-ink: #260d24;
+  --tilt-accent: var(--pink);
+  --tilt-accent-ink: var(--on-action);
   --tilt-hairline: color-mix(in srgb, var(--heading) 20%, var(--surface));
   --tilt-visual-bg: #121c2f;
   --tilt-stage-bg: #0b1223;
@@ -17,9 +9,6 @@ body:has(.tilt-workspace) {
 }
 
 .dark body:has(.tilt-workspace) {
-  --bg: #0b1223;
-  --surface: #121b30;
-  --surface-2: #1a253e;
   --tilt-visual-bg: #0e172a;
   --tilt-stage-bg: #080f1d;
 }

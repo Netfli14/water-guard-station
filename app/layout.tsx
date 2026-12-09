@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./waterguard.css";
+import "./site-backdrop.css";
+import { SiteBackdrop } from "@/components/site-backdrop";
 import { RobotProvider } from "@/components/robot-provider";
 
 export const metadata: Metadata = {
@@ -20,7 +22,9 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning>
       <head><link rel="preload" href="/fonts/inter-variable.woff" as="font" type="font/woff" crossOrigin="anonymous" /></head>
-      <body className="antialiased"><RobotProvider>{children}</RobotProvider></body>
+      <body className="antialiased">
+        <SiteBackdrop><RobotProvider>{children}</RobotProvider></SiteBackdrop>
+      </body>
     </html>
   );
 }

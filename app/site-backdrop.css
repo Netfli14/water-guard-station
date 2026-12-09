@@ -1,0 +1,66 @@
+body { isolation: isolate; }
+.wg-metal {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+.molten-metal-container, .molten-metal-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.molten-metal-canvas { display: block; }
+
+/* A permanent print of the folds also renders before hydration or without WebGL. */
+.wg-metal::before {
+  content: "";
+  position: absolute;
+  inset: -7%;
+  background: url("/assets/molten-still.webp") center / cover;
+  opacity: .66;
+}
+.wg-metal:has([data-ready="true"])::before { opacity: 0; }
+.wg-metal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(15,23,42,.81), rgba(15,23,42,.60) 43%, rgba(15,23,42,.27) 80%, rgba(15,23,42,.46));
+}
+html.dark .wg-metal::after { background: linear-gradient(100deg, #090f1de8, #090f1d69); }
+@media (prefers-reduced-motion: no-preference) {
+  .wg-metal:not(:has([data-ready="true"]))::before { animation: wg-metal-drift 18s ease-in-out infinite alternate; }
+  .wg-metal[data-paused="true"]::before { animation-play-state: paused; }
+}
+@keyframes wg-metal-drift { to { transform: translate(2%, -2%) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .rp-header-actions .wg-motion-toggle { display: none; }
+}
+@media print { .wg-metal, .wg-motion-toggle { display: none; } }
+
+/* Keep the instrument and map surfaces opaque while the river flows around them. */
+.wg-mission, .dark .wg-mission { background: color-mix(in srgb, var(--deep-water) 76%, transparent); }
+.wg-prototype-backdrop, .dark .wg-prototype-backdrop {
+  border: 1px solid color-mix(in srgb,var(--sand) 25%,transparent);
+  background: color-mix(in srgb,var(--deep-water) 62%,transparent);
+}
+.rp-header { background: color-mix(in srgb,var(--bg) 96%,transparent); }
+.rp-brand img { filter: grayscale(1) invert(1) sepia(.68) saturate(.85) brightness(1.24); mix-blend-mode: screen; }
+.wg-report-kind.real, .wg-raster-controls>button:not(:disabled):hover,
+.wg-scene-replay:hover { color: var(--ink); }
+.wg-water-plane { background: #485670; }
+.wg-story-river { background: var(--surface-2); }
+.rp-workflow-row:hover .rp-workflow-icon { color:var(--ink); }
+.wg-hero-title-accent, .dark .wg-hero-title-accent { color: var(--sand); }
+.rp-tabs-inner { overflow-y:hidden; }
+@media (max-width: 760px) {
+  .wg-metal::after { background: linear-gradient(105deg, #0f172ad9, #0f172a8c); }
+  .rp-header-main { gap: 4px; }
+}
+@media (max-width: 400px) {
+  .rp-header-actions .wg-motion-toggle { min-width: 32px; }
+  .rp-brand img { width: clamp(94px, 28vw, 126px); }
+}
