@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowUpRight, Download, FlaskConical, Layers, Map, MapPin, Search } from "lucide-react";
+import { ArrowUpRight, Download, ChartNoAxesCombined, History, Layers, Map, MapPin, Search } from "lucide-react";
 import { AppLink as Link } from "@/components/app-link";
 import WasteDensityMap from "@/components/waste-density-map";
 import RealWaterMap, { waterStations } from "@/components/real-water-map";
@@ -24,45 +24,120 @@ function RiverLinks({ language, selected }: { language: Language; selected: Wate
   </nav>;
 }
 
-export function WeeklyExample({ language, body }: { language: Language; body: WaterBody }) {
+function Trend({ values }: { values: number[] }) {
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min;
+  const points = values.map((v, i) => [3 + 98 * i / (values.length - 1), span ? 29 - 24 * (v - min) / span : 17]);
+  return <svg className="wg-spark" viewBox="0 0 104 34" fill="none" stroke="currentColor" aria-hidden="true">
+    <polyline points={points.map(pair => pair.join(",")).join(" ")} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+    <circle cx="101" cy={points.at(-1)![1]} r="2.5" fill="currentColor" />
+  </svg>;
+}
+
+const WeekDashboard = memo(function WeekDashboard({ language, body }: { language: Language; body: WaterBody }) {
   const [metricKey, setMetricKey] = useState<WaterMetricKey>("turbidity");
+  const [compare, setCompare] = useState(false);
+  const label = (ru: string, kz: string, en: string) => text(language, ru, kz, en);
   const metric = waterMetrics.find(item => item.key === metricKey)!;
   const readings = exampleWeeks[body.id];
-  const data = readings.map(row => ({ ...row, label: day(row.date, language) }));
+  const other = waterBodies.find(item => item.id !== body.id)!;
+  const second = compare ? exampleWeeks[other.id] : undefined;
+  const data = readings.map(row => ({
+    label: day(row.date, language), value: row[metricKey],
+    comparison: second?.find(sample => sample.date === row.date)?.[metricKey],
+  }));
+  const first = readings[0];
+  const last = readings.at(-1)!;
+  const difference = last[metricKey] - first[metricKey];
+  const unit = metric.unit ? " " + metric.unit : "";
+  const format = (value: number, decimals = metric.decimals) => value.toLocaleString(locale(language), {
+    minimumFractionDigits:decimals, maximumFractionDigits:decimals, useGrouping:false,
+  });
+  const period = day(first.date, language) + " – " + day(last.date, language) + " " + last.date.slice(0,4);
   function download() {
-    const url = URL.createObjectURL(new Blob([exampleWeekCSV(body)], { type: "text/csv;charset=utf-8" }));
+    const csv = exampleWeekCSV(body) + (compare ? "\n" + exampleWeekCSV(other).split("\n").slice(1).join("\n") : "");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a");
-    anchor.href = url; anchor.download = `waterguard-${body.id}-DEMO-2026-10-28_2026-11-03.csv`; anchor.click(); URL.revokeObjectURL(url);
+    anchor.href = url;
+    anchor.download = `waterguard-${compare ? "rivers" : body.id}-test-${first.date}_${last.date}.csv`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <section className="wg-week" aria-label={text(language, "Демонстрационная неделя", "Демонстрациялық апта", "Demonstration week")}>
-    <div className="wg-week-heading"><div><span className="wg-demo-badge"><FlaskConical size={14} />{text(language, "ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ", "ДЕМОНСТРАЦИЯЛЫҚ ДЕРЕКТЕР", "DEMONSTRATION DATA")}</span><h2>{text(language, "Неделя в цифрах", "Апта көрсеткіштері", "A week in numbers")}</h2><p>{body.name[language]} · {day(readings[0].date, language)} – {day(readings[6].date, language)} 2026 · {text(language, "7 дневных примеров", "7 күндік мысал", "7 daily examples")}</p></div><button type="button" className="rp-button secondary" onClick={download}><Download size={16} />{text(language, "CSV · демо", "CSV · демо", "CSV · demo")}</button></div>
-    <p className="wg-demo-notice"><FlaskConical size={19} /><span>{text(language,
-      "Примерные значения для демонстрации платформы. Это не результаты полевых измерений и не подтверждение испытаний робота.",
-      "Платформаны көрсетуге арналған мысал мәндер. Бұлар далалық өлшемдер де, робот сынағының дәлелі де емес.",
-      "Illustrative values for demonstrating the platform. These are not field measurements or evidence of robot trials.")}</span></p>
-    <div className="wg-week-metrics">{waterMetrics.map(item => {
-      const values = readings.map(row => row[item.key]);
-      const average = values.reduce((sum, n) => sum + n, 0) / values.length;
-      return <article key={item.key} className="rp-card rp-metric"><span>{item.label[language]}</span><strong>{average.toFixed(item.decimals)} <small>{item.unit}</small></strong><small>{text(language, "Среднее · пример", "Орташа · мысал", "Average · example")}<br />{Math.min(...values).toFixed(item.decimals)}–{Math.max(...values).toFixed(item.decimals)} {item.unit}</small></article>;
-    })}</div>
-    <section className="rp-card rp-panel wg-week-chart"><div className="wg-chart-heading"><div><span className="rp-kicker">{text(language, "ДЕМО · 7 ДНЕЙ", "ДЕМО · 7 КҮН", "DEMO · 7 DAYS")}</span><h3>{metric.label[language]}{metric.unit ? `, ${metric.unit}` : ""}</h3></div><label>{text(language, "Показатель", "Көрсеткіш", "Parameter")}<select value={metricKey} onChange={event => setMetricKey(event.target.value as WaterMetricKey)}>{waterMetrics.map(item => <option key={item.key} value={item.key}>{item.label[language]}</option>)}</select></label></div><div className="wg-chart-canvas" role="img" aria-label={`${body.name[language]} · ${metric.label[language]} · ${text(language, "пример за 7 дней; все значения в таблице ниже", "7 күндік мысал; барлық мәндер төмендегі кестеде", "7-day example; all values in the table below")}`}>
-      <WeeklyWaterChart data={data} metricKey={metric.key} name={text(language, "Демо · ", "Демо · ", "Demo · ") + metric.label[language]} unit={metric.unit} />
-    </div></section>
-    <section className="rp-card rp-panel wg-week-table"><h3>{text(language, "Дневные значения · демо", "Күнделікті мәндер · демо", "Daily values · demo")}</h3><div className="rp-table-wrap"><table><caption className="sr-only">{text(language, "Примерные данные, не полевые измерения", "Мысал деректер, далалық өлшем емес", "Illustrative data, not field measurements")} · {body.name[language]}</caption><thead><tr><th>{text(language, "Дата", "Күні", "Date")}</th>{waterMetrics.map(item => <th key={item.key}>{item.label[language]}{item.unit && <small>{item.unit}</small>}</th>)}</tr></thead><tbody>{readings.map(row => <tr key={row.date}><td><time dateTime={row.date}>{day(row.date, language)}</time></td>{waterMetrics.map(item => <td key={item.key}>{row[item.key].toFixed(item.decimals)}</td>)}</tr>)}</tbody></table></div></section>
+  const title = label("Прошлый тестовый запуск", "Алдыңғы сынақ", "Previous test run");
+  return <section className="wg-week" aria-label={title}>
+    <div className="wg-week-heading">
+      <div>
+        <h2><History size={20} aria-hidden="true"/>{title}</h2>
+        <p>{body.name[language]} · {period} · {label("Модельные данные", "Модельдік деректер", "Simulated readings")}</p>
+      </div>
+      <button type="button" className="rp-button secondary" onClick={download}><Download size={16} />{label("CSV за неделю", "Апталық CSV", "Weekly CSV")}</button>
+    </div>
+    <div className="wg-week-metrics" role="group" aria-label={label("Средние за неделю. Выбери показатель", "Апталық орташа мәндер. Көрсеткішті таңда", "Weekly averages. Select a metric")}>
+      {waterMetrics.map(item => {
+        const values = readings.map(row => row[item.key]);
+        const average = values.reduce((sum, n) => sum + n, 0) / values.length;
+        return <button type="button" key={item.key} className="rp-card rp-metric" aria-pressed={metricKey === item.key} onClick={() => setMetricKey(item.key)}>
+          <span>{item.label[language]}</span>
+          <strong>{format(average,item.decimals)} <small>{item.unit}</small></strong>
+          <span className="wg-trend-row"><small>{label("Среднее", "Орташа", "Average")}</small><Trend values={values}/></span>
+        </button>;
+      })}
+    </div>
+    <section className="rp-card rp-panel wg-week-chart">
+      <div className="wg-chart-heading">
+        <div aria-live="polite">
+          <h3>{metric.label[language]}{metric.unit && ", " + metric.unit}</h3>
+          <p className="wg-delta">{format(first[metricKey])} → {format(last[metricKey])}{unit}
+            <b>{difference > 0 ? "+" : ""}{format(difference)}{unit}</b>
+            {label("за неделю", "бір аптада", "over the week")}</p>
+        </div>
+        <button type="button" className="rp-button secondary wg-compare" aria-pressed={compare} onClick={() => setCompare(!compare)}>
+          <ChartNoAxesCombined size={18} aria-hidden="true"/>{label("Сравнить реки", "Өзендерді салыстыру", "Compare rivers")}
+        </button>
+      </div>
+      <div className="wg-chart-key">
+        <span>{body.name[language]}</span>
+        {compare && <span>{other.name[language]}</span>}
+        <small>{label("Диапазон", "Ауқым", "Range")} · {format(Math.min(...data.map(d=>d.value)))}–{format(Math.max(...data.map(d=>d.value)))}{unit}</small>
+      </div>
+      <div className="wg-chart-canvas" key={body.id + metricKey + compare} role="img"
+        aria-label={metric.label[language] + " · " + period + " · " + label("Все значения в таблице ниже", "Барлық мәндер төмендегі кестеде", "All values are in the table below")}>
+        <WeeklyWaterChart data={data} name={body.name[language]} comparison={compare ? other.name[language] : undefined}
+          unit={metric.unit} format={format} locale={locale(language)}/>
+      </div>
+    </section>
+    <section className="rp-card rp-panel wg-week-table">
+      <h3>{label("По дням", "Күндер бойынша", "Daily values")} · {body.name[language]}</h3>
+      <div className="rp-table-wrap" tabIndex={0}>
+        <table>
+          <caption className="sr-only">{title} · {period}</caption>
+          <thead><tr><th scope="col">{label("Дата", "Күні", "Date")}</th>
+            {waterMetrics.map(item => <th scope="col" key={item.key} data-selected={metricKey === item.key}>{item.label[language]}{item.unit && <small>{item.unit}</small>}</th>)}
+            {compare && <th scope="col" className="wg-other">{other.name[language]}<small>{metric.label[language]}{unit}</small></th>}
+          </tr></thead>
+          <tbody>{readings.map((row,i) => <tr key={row.date}>
+            <td><time dateTime={row.date}>{data[i].label}</time></td>
+            {waterMetrics.map(item => <td key={item.key} data-selected={metricKey === item.key}>{format(row[item.key],item.decimals)}</td>)}
+            {compare && <td className="wg-other">{data[i].comparison == null ? "—" : format(data[i].comparison!)}</td>}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </section>
   </section>;
-}
+});
 
 function LiveReadings({ language, body }: { language: Language; body: WaterBody }) {
   const robot = useRobot();
   const { session } = usePortal();
   const reading = body.robotId ? robot.reading : null;
   return <section className="rp-card rp-panel wg-live-readings">
+    {body.robotId && <RunStatus language={language} compact />}
     <div className="wg-chart-heading">
       <h2>{body.robotId ? text(language, "Показания RC-01", "RC-01 көрсеткіштері", "RC-01 readings")
         : text(language, "Станция не подключена", "Станция қосылмаған", "No station connected")}</h2>
       {body.robotId && session?.role !== "user" && <Link href="/robots/rc-01" className="rp-text-link">{text(language, "Робот", "Робот", "Robot")}<ArrowUpRight size={16} /></Link>}
     </div>
-    {body.robotId ? <div className="wg-live-grid">{waterMetrics.map(metric =>
+    {body.robotId ? reading && <div className="wg-live-grid">{waterMetrics.map(metric =>
       <div key={metric.key}><span>{metric.label[language]}</span>
         <b>{typeof reading?.[metric.key] === "number" ? `${reading[metric.key]} ${metric.unit}` : "—"}</b>
       </div>)}</div> : <p>{text(language,
@@ -72,22 +147,8 @@ function LiveReadings({ language, body }: { language: Language; body: WaterBody 
   </section>;
 }
 
-function ExampleSection({ language, body }: {language: Language; body?: WaterBody}) {
-  const [id, setId] = useState<WaterBodyId>("esil");
-  const [shown, setShown] = useState(false);
-  return <details className="wg-example" onToggle={event => setShown(event.currentTarget.open)}>
-    <summary>{text(language, "Демонстрация · пример данных за неделю", "Демо · бір апталық деректер мысалы", "Demo · sample week of readings")}</summary>
-    {shown && <>
-      {!body && <label className="wg-river-select">{text(language, "Река для примера", "Мысал өзен", "Sample river")}
-        <select value={id} onChange={event => setId(event.target.value as WaterBodyId)}>{waterBodies.map(item =>
-          <option key={item.id} value={item.id}>{item.name[language]}</option>)}</select>
-      </label>}
-      <WeeklyExample language={language} body={body || getWaterBody(id)!}/>
-    </>}
-  </details>;
-}
-
 export function WaterBodyPage({ language, id }: { language: Language; id: string }) {
+  const { reading } = useRobot();
   const body = getWaterBody(id);
   if (!body) return null;
   const stations = waterStations.filter(station => station.bodyId === body.id);
@@ -95,18 +156,31 @@ export function WaterBodyPage({ language, id }: { language: Language; id: string
     <div className="rp-page-title"><div><h1>{body.name[language]}</h1>
       <p>{body.location[language]} · {body.coordinates.lat.toFixed(6)}, {body.coordinates.lng.toFixed(6)}</p>
     </div></div>
-    <RiverLinks language={language} selected={body.id} />
-    {body.robotId && <RunStatus language={language} />}
+    <div className="wg-week-nav">
+      <RiverLinks language={language} selected={body.id} />
+      {body.robotId && !reading && <RunStatus language={language} compact />}
+    </div>
+    {body.robotId && reading && <LiveReadings language={language} body={body} />}
+    <WeekDashboard language={language} body={body}/>
     <div className="rp-water-bottom">
-      <LiveReadings language={language} body={body} />
+      {!body.robotId && <LiveReadings language={language} body={body} />}
       <RealWaterMap language={language} stations={stations} />
     </div>
-    <ExampleSection language={language} body={body} />
   </main>;
 }
 
 export function WeeklyAnalytics({ language }: { language: Language }) {
-  return <ExampleSection language={language} />;
+  const [id, setId] = useState<WaterBodyId>("esil");
+  return <>
+    <div className="wg-week-nav">
+      <div className="wg-river-links" role="group" aria-label={text(language, "Выбрать реку", "Өзенді таңдау", "Choose a river")}>
+        {waterBodies.map(item => <button type="button" className="rp-button secondary" key={item.id}
+          aria-pressed={id === item.id} onClick={() => setId(item.id)}><MapPin size={16}/>{item.name[language]}</button>)}
+      </div>
+      <RunStatus language={language} compact river={getWaterBody("esil")!.name[language]}/>
+    </div>
+    <WeekDashboard language={language} body={getWaterBody(id)!}/>
+  </>;
 }
 
 export function RiverMapPage({ language }: { language: Language }) {
@@ -145,7 +219,7 @@ export function RiverMapPage({ language }: { language: Language }) {
         <div className="rp-coordinates"><MapPin size={16} aria-hidden="true" />{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</div>
         {body.id === "sarykol" ? <p>{text(language, "Исходные координаты команды", "Команданың бастапқы координаталары", "Original team coordinates")}<br />{body.coordinates.lat.toFixed(6)}, {body.coordinates.lng.toFixed(6)}</p> :
           <p>{gps ? text(language, "Последняя точка GPS робота", "Роботтың соңғы GPS орны", "Last robot GPS point") : text(language, "Метка в русле.", "Арнадағы белгі.", "River marker.")}</p>}
-        {layer === "density" && <div className="wg-density-explainer"><Layers size={21} aria-hidden="true" /><h3>{text(language, "Где больше скоплений", "Қай жерде көбірек жиналған", "Where concentrations are higher")}</h3><p>{text(language, "От синего к красному: пример распределения мусора в русле. Цвета показывают относительную плотность, а не массу отходов.", "Көктен қызылға дейін: өзен арнасындағы қоқыстың таралу мысалы. Түс қалдық массасын емес, салыстырмалы тығыздықты көрсетеді.", "Blue to red shows an example distribution within the river channel. Colours represent relative density, not waste mass.")}</p><span className="wg-demo-badge">{text(language, "Демонстрационный слой", "Демонстрациялық қабат", "Demonstration layer")}</span></div>}
+        {layer === "density" && <div className="wg-density-explainer"><Layers size={21} aria-hidden="true" /><h3>{text(language, "Где больше скоплений", "Қай жерде көбірек жиналған", "Where concentrations are higher")}</h3><p>{text(language, "Модель показывает, как мусор может распределяться по руслу. Индекс отражает относительную плотность. Для оценки массы нужны замеры на месте.", "Модель қоқыстың арнада қалай таралуы мүмкін екенін көрсетеді. Индекс салыстырмалы тығыздықты білдіреді. Массаны анықтау үшін далалық өлшемдер қажет.", "The model shows how litter might collect along the channel. The index represents relative density. Estimating mass requires field measurements.")}</p></div>}
         <Link href={`/water/${body.id}`} className="rp-button primary full">{text(language, "Параметры воды", "Су параметрлері", "Water parameters")}</Link>
       </aside>}
     </div>

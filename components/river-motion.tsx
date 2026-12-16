@@ -1,10 +1,13 @@
 "use client";
 
 import {useRef,useState,useSyncExternalStore,type ReactNode,type PointerEvent,type TouchEvent,type KeyboardEvent} from "react";
-import {AnimatePresence,motion,useMotionValue,useScroll,useSpring,useTransform} from "framer-motion";
+import {AnimatePresence,motion,useInView,useMotionValue,useScroll,useSpring,useTransform} from "framer-motion";
 import {ArrowLeft,ArrowRight,Maximize2,X,Camera,Gauge,MessagesSquare,RotateCcw,Trash2} from "lucide-react";
 import type {Language} from "@/lib/riverpulse-i18n";
 import {copy} from "@/components/portal";
+
+import { RiverSun } from "@/components/river-sun";
+import { useBackgroundPaused } from "@/components/site-backdrop";
 
 export const riverEase = [.2,0,0,1] as const;
 
@@ -47,7 +50,10 @@ const number = (value: number) => String(value).padStart(2,"0");
 
 export function PrototypeScene({language}:{language:Language}) {
   const reduced = useRiverReducedMotion();
-  const desktop = useDesktopMotion();
+  const paused = useBackgroundPaused();
+  const stage = useRef<HTMLDivElement>(null);
+  const visible = useInView(stage);
+  const desktop = useDesktopMotion() && !paused && visible;
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<[number,number] | null>(null);
   const [index,setIndex] = useState(0);
@@ -110,16 +116,17 @@ export function PrototypeScene({language}:{language:Language}) {
   </AnimatePresence>;
 
   return <figure className="wg-gallery" aria-label={label} onKeyDown={keys}>
-    <div className="wg-stage" onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset} {...swipe}>
+    <div className="wg-stage" ref={stage} data-still={paused || !visible || reduced} data-cutout={cutout} onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset} {...swipe}>
       <motion.svg className="wg-isolines" aria-hidden="true" viewBox="0 0 700 550" preserveAspectRatio="xMidYMid slice"
         style={{x:desktop?offsetX:0,y:desktop?offsetY:0}}>
         <g key={replay}>
           {Array.from({length:18},(_,i)=><path key={i} d={`M${-105+i*17} 600 C ${32+i*19} 307 ${-110+i*21} ${198+i*9} ${251+i*12} ${160+i*11} S ${420+i*20} ${48+i*8} ${622+i*19} -82`} />)}
-          {[3,10].map(i=><path className="wg-trace" key={i} pathLength={1} d={`M${-105+i*17} 600 C ${32+i*19} 307 ${-110+i*21} ${198+i*9} ${251+i*12} ${160+i*11} S ${420+i*20} ${48+i*8} ${622+i*19} -82`} />)}
+          {[2,7,12,16].map(i=><path className="wg-trace" key={i} pathLength={1} d={`M${-105+i*17} 600 C ${32+i*19} 307 ${-110+i*21} ${198+i*9} ${251+i*12} ${160+i*11} S ${420+i*20} ${48+i*8} ${622+i*19} -82`} />)}
         </g>
       </motion.svg>
+      <RiverSun key={replay}/>
       <button className="wg-enlarge" type="button" onClick={()=>dialog.current?.showModal()} aria-label={expand+" · "+caption}>
-        <span className="wg-frame" key={replay}>{frame}</span>
+        <span className="wg-frame" key={replay}><span className="wg-hull">{frame}</span></span>
         <Maximize2 aria-hidden="true" size={18} />
       </button>
       {!reduced && <button type="button" className="wg-replay" onClick={()=>{reset();setReplay(v=>v+1)}}

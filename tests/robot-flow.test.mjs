@@ -14,7 +14,7 @@ for(const name of ['robot-protocol','last-run','bluetooth-client','admin-auth','
   fs.writeFileSync(path.join(root,name+'.js'),compiled);
 }
 const {TelemetryDecoder,validateTelemetry,isFresh,secureEndpoint,BLE_SERVICE,BLE_TELEMETRY,BLE_COMMAND,detectionSchema}=require(path.join(root,'robot-protocol.js'));
-const {RobotBluetoothClient}=require(path.join(root,'bluetooth-client.js'));
+const {RobotBluetoothClient,restoreDevice,connectionError}=require(path.join(root,'bluetooth-client.js'));
 const {appendReading,cloudReading,readSnapshot,writeSnapshot,MAX_RUN_SAMPLES}=require(path.join(root,'last-run.js'));
 const adminAuth=require(path.join(root,'admin-auth.js'));
 const userAuth=require(path.join(root,'user-auth.js'));
@@ -202,4 +202,77 @@ test('a long run retains only the most recent samples',()=>{
  assert.equal(readings.length,MAX_RUN_SAMPLES);
  assert.equal(readings[0].seq,1);
  assert.equal(readings.at(-1).seq,MAX_RUN_SAMPLES);
+});
+
+test('BLE chooser accepts service advertising, firmware and branded names without requesting unrelated devices',async()=>{
+  const f=bleFixture();
+  const client=new RobotBluetoothClient(()=>{},()=>{},()=>{});
+  let query;
+  await client.connect({async requestDevice(options){query=options;return f.device}});
+  assert.ok(query.filters.some(row=>row.services?.includes(BLE_SERVICE)));
+  for(const name of ['RiverPulse-RC-01','RC-01','WaterGuard RC-01','Water Guard Station']){
+    assert.ok(query.filters.some(row=>row.namePrefix && name.startsWith(row.namePrefix)));
+  }
+  assert.ok(!query.acceptAllDevices);
+  assert.equal(client.verifiedDevice,f.device);
+  client.disconnect();
+  assert.equal(client.verifiedDevice,null);
+});
+
+test('reconnect uses only an exact permitted ID, repeats service validation and never opens the chooser',async()=>{
+  const f=bleFixture(), other=bleFixture();
+  f.device.id='chosen'; other.device.id='different';
+  const adapter={getDevices:async()=>[other.device,f.device],requestDevice:async()=>assert.fail('unexpected chooser')};
+  assert.equal(await restoreDevice(adapter,'missing'),null);
+  assert.equal(await restoreDevice({},'chosen'),null);
+  assert.equal(await restoreDevice({getDevices:async()=>{throw new Error('blocked')}},'chosen'),null);
+  const previous=await restoreDevice(adapter,'chosen');
+  assert.equal(previous,f.device);
+  const client=new RobotBluetoothClient(()=>{},()=>{},()=>{});
+  await client.connect(adapter,previous);
+  assert.equal(f.notifications.notifications,true);
+  client.disconnect();
+  f.device.gatt.connect=async()=>({getPrimaryService:async()=>{throw new DOMException('invalid','NotFoundError')}});
+  await assert.rejects(client.connect(adapter,previous),e=>connectionError(e)==='wrong_service');
+  assert.equal(client.verifiedDevice,null);
+  assert.equal(other.device.gatt.connected,false);
+});
+
+test('one transient network failure retries GATT without reopening the chooser',async()=>{
+  const f=bleFixture(), original=f.device.gatt.connect.bind(f.device.gatt);
+  let attempts=0,choices=0;
+  f.device.gatt.connect=async()=>{
+    if (++attempts===1) throw new DOMException('busy','NetworkError');
+    return original();
+  };
+  const client=new RobotBluetoothClient(()=>{},()=>{},()=>{});
+  await client.connect({requestDevice:async()=>{choices++;return f.device}});
+  assert.equal(choices,1);assert.equal(attempts,2);
+  client.disconnect();
+  const blocked=new DOMException('denied','SecurityError');
+  await assert.rejects(client.connect({requestDevice:async()=>{throw blocked}}),e=>connectionError(e)==='permission_denied');
+  assert.equal(attempts,2);
+});
+
+test('timeout does not limit the chooser and a late GATT completion cannot break a newer session',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const f=bleFixture(), original=f.device.gatt.connect.bind(f.device.gatt);
+  let choose,finish;
+  const requested=new Promise(resolve=>{choose=resolve});
+  f.device.gatt.connect=()=>new Promise(resolve=>{finish=resolve});
+  const first=new RobotBluetoothClient(()=>assert.fail('stale listener'),()=>{},()=>{});
+  const pending=first.connect({requestDevice:()=>requested});
+  t.mock.timers.tick(30000);
+  choose(f.device);
+  await Promise.resolve();
+  t.mock.timers.tick(12000);
+  await assert.rejects(pending,e=>connectionError(e)==='connection_timeout');
+  assert.equal(first.verifiedDevice,null);
+  const second=new RobotBluetoothClient(()=>{},()=>{},()=>{});
+  f.device.gatt.connect=original;
+  await second.connect(f.adapter);
+  finish(await original());
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(second.verifiedDevice,f.device);assert.ok(f.device.gatt.connected);
+  second.disconnect();
 });

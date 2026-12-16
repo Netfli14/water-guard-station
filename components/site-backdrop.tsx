@@ -6,6 +6,7 @@ import type { Language } from "@/lib/riverpulse-i18n";
 import MoltenMetal from "@/components/ui/molten-metal";
 
 const MotionPreference = createContext({ paused: false, toggle: () => {} });
+export const useBackgroundPaused = () => useContext(MotionPreference).paused;
 const storageKey = "waterguard-background-paused";
 const colors = ["#06141f", "#348b9e"];
 

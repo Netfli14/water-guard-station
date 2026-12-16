@@ -26,15 +26,15 @@ export default function WasteDensityMap({ language, body }: { language: Language
         <a href={googleURL} target="_blank" rel="noreferrer">Google Maps<ExternalLink size={13} aria-hidden="true" /></a>
       </div>}
     />
-    <div className="wg-density-topline"><span><MapPin size={15} aria-hidden="true" />{body.name[language]}</span><span className="wg-density-demo">{text(language, "ДЕМО-СЦЕНАРИЙ", "ДЕМО-СЦЕНАРИЙ", "DEMO SCENARIO")}</span></div>
+    <div className="wg-density-topline"><span><MapPin size={15} aria-hidden="true" />{body.name[language]}</span></div>
     <div className="wg-density-tools">
       <label><input type="checkbox" checked={showDensity} onChange={event => setShowDensity(event.target.checked)} /><Layers size={16} aria-hidden="true" />{text(language, "Слой плотности", "Тығыздық қабаты", "Density layer")}</label>
     </div>
-    <div className="wg-density-legend">
-      <div><strong>{text(language, "Плотность мусора", "Қоқыс тығыздығы", "Waste density")}</strong><span>{text(language, "Относительный индекс", "Салыстырмалы индекс", "Relative index")}</span></div>
+    {showDensity && <div className="wg-density-legend">
+      <div><strong>{text(language, "Плотность мусора", "Қоқыс тығыздығы", "Waste density")}</strong><span>{text(language, "Модель · индекс 0–100", "Модель · 0–100 индексі", "Model · index 0–100")}</span></div>
       <div className="wg-density-scale" aria-hidden="true" />
       <div className="wg-density-ticks" aria-hidden="true">{[0, 25, 50, 75, 100].map(n => <span key={n}>{n}</span>)}</div>
-      <p>{text(language, "Синий: ниже. Красный: выше. Пример визуализации, не полевые измерения.", "Көк: төмен. Қызыл: жоғары. Көрсетуге арналған мысал, далалық өлшем емес.", "Blue: lower. Red: higher. Illustrative visualisation, not field measurements.")}</p>
-    </div>
+      <p>{text(language, "Синий цвет показывает низкую расчётную плотность, красный — высокую.", "Көк түс есептік тығыздықтың төмен, қызыл түс жоғары екенін көрсетеді.", "Modelled density runs from low in blue to high in red.")}</p>
+    </div>}
   </section>;
 }

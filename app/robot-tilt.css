@@ -448,25 +448,6 @@ body:has(.tilt-workspace) .rp-nav-indicator {
 .tilt-status[data-state="demo"] span { background: var(--tilt-accent); }
 .tilt-status[data-state="live"] span { background: var(--heading); }
 
-.tilt-connect {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: var(--tilt-accent);
-  color: var(--tilt-accent-ink);
-  font-size: .875rem;
-  font-weight: 600;
-  transition: background-color 140ms var(--tilt-ease), transform 140ms var(--tilt-ease);
-}
-
-.tilt-connect:hover { background: color-mix(in srgb, var(--tilt-accent) 83%, white); }
-.tilt-connect:active { transform: translateY(1px); }
-.tilt-connect:disabled { opacity: .64; cursor: wait; }
 .tilt-error { flex-basis: 100%; color: var(--tilt-accent); font-size: .875rem; }
 
 .tilt-workspace :is(button, a, input):focus-visible {
@@ -494,7 +475,6 @@ body:has(.tilt-workspace) .rp-nav-indicator {
 
 @media (max-width: 480px) {
   .tilt-device-controls { width: 100%; justify-content: space-between; }
-  .tilt-connect { width: 100%; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -512,8 +492,8 @@ body:has(.tilt-workspace) .rp-nav-indicator {
 
 @media (prefers-reduced-motion: reduce) {
   .tilt-modes::before,
-  .tilt-workspace :is(.tilt-modes button, .tilt-play, .tilt-connect, .tilt-track-cursor, .tilt-track-span) {
+  .tilt-workspace :is(.tilt-modes button, .tilt-play, .tilt-track-cursor, .tilt-track-span) {
     transition: none;
   }
-  .tilt-workspace :is(.tilt-play, .tilt-connect):active { transform: none; }
+  .tilt-workspace :is(.tilt-play):active { transform: none; }
 }

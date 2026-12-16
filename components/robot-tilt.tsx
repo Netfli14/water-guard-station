@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Bluetooth, CircuitBoard, Play, Square } from "lucide-react";
+import { BluetoothActions, bluetoothMessage } from "@/components/bluetooth-actions";
+import { CircuitBoard, Play, Square } from "lucide-react";
 import { AppLink } from "@/components/app-link";
 import { RunStatus, readingTime } from "@/components/run-status";
 import { useRobot } from "@/components/robot-provider";
@@ -176,17 +177,8 @@ export function RobotTiltPage({ language }: { language: Language }) {
   const liveAttitude = r.fresh ? r.reading?.attitude ?? null : null;
   const attitude = demo ? settings : r.reading?.attitude ?? null;
   const tilt = attitude && totalTilt(attitude);
-  const connected = r.connection === "connected" && r.transport === "bluetooth";
   const connecting = r.connection === "connecting";
-  const errors: Record<string, string> = {
-    bluetooth_unsupported: t(language, "robot.bluetoothUnsupported"),
-    https_required: text("Открой Water Guard по HTTPS для подключения Bluetooth", "Bluetooth арқылы қосылу үшін Water Guard сайтын HTTPS арқылы аш", "Open Water Guard over HTTPS to use Bluetooth"),
-    cancelled: text("Выбор устройства отменён", "Құрылғы таңдалмады", "Device selection cancelled"),
-    connection_failed: text("Подключение не удалось. Проверь питание ESP32 и прошивку", "Қосылу сәтсіз. ESP32 қуатын және микробағдарламасын тексер", "Could not connect. Check ESP32 power and firmware"),
-    disconnected: text("Связь с ESP32 прервалась", "ESP32 байланысы үзілді", "ESP32 connection lost"),
-    invalid_packet: text("ESP32 передал данные в неподдерживаемом формате", "ESP32 дерек пішімін қолдамайды", "The ESP32 sent an unsupported packet"),
-  };
-
+  const errorMessage = bluetoothMessage(language, r.error);
   const status = demo
     ? text("Демо-значения", "Демо мәндер", "Demo readings")
     : liveAttitude
@@ -348,23 +340,9 @@ export function RobotTiltPage({ language }: { language: Language }) {
         </div>
         <div className="tilt-device-controls">
           <p className="tilt-status" role="status" data-state={demo ? "demo" : liveAttitude ? "live" : "waiting"}><span aria-hidden="true" />{status}</p>
-          <button
-            type="button"
-            className="tilt-connect"
-            disabled={connecting}
-            onClick={() => {
-              changeMode(false);
-              if (connected) r.disconnect();
-              else void r.connectBluetooth();
-            }}
-          >
-            <Bluetooth size={18} strokeWidth={1.5} aria-hidden="true" />
-            {connected
-              ? text("Отключить ESP32", "ESP32-ні ажырату", "Disconnect ESP32")
-              : text("Подключить ESP32", "ESP32-ні қосу", "Connect ESP32")}
-          </button>
+          <BluetoothActions language={language} onConnect={() => changeMode(false)} />
         </div>
-        {!demo && errors[r.error] && <p className="tilt-error" role="alert">{errors[r.error]}</p>}
+        {!demo && errorMessage && <p className="tilt-error" role="alert">{errorMessage}</p>}
       </section>
     </main>
   );

@@ -1,13 +1,13 @@
 /* Water Guard extends the established field-station palette. */
 .wg-river-links{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 32px}.wg-river-links [aria-current=page]{border-color:var(--teal);color:var(--heading);background:var(--surface-2)}
-.wg-week{margin-bottom:36px;min-width:0}.wg-week-heading,.wg-chart-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}.wg-week-heading{margin-bottom:18px}.wg-week-heading h2{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.04em;line-height:1.15;margin:16px 0 8px}.wg-week-heading p,.wg-live-readings>p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}.wg-demo-badge{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:650;letter-spacing:.055em;line-height:1.4;padding:7px 9px;border:1px solid color-mix(in srgb,var(--terracotta) 50%,var(--border));border-radius:6px;color:var(--heading);background:var(--surface-2)}
-.wg-demo-notice{display:flex;align-items:flex-start;gap:12px;background:var(--surface-2);border:1px solid var(--border);padding:16px 18px;border-radius:10px;font-size:13px;line-height:1.7;margin:0 0 20px}.wg-demo-notice svg{flex-shrink:0;margin-top:2px;color:var(--terracotta)}
+.wg-week{margin-bottom:36px;min-width:0}.wg-week-heading,.wg-chart-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}.wg-week-heading{margin-bottom:18px}.wg-week-heading h2{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.04em;line-height:1.15;margin:16px 0 8px}.wg-week-heading p,.wg-live-readings>p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+
 .wg-week-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}.wg-week-metrics .rp-metric{min-width:0;padding:22px 18px}.wg-week-metrics .rp-metric>span{min-height:36px;line-height:1.5}.wg-week-metrics .rp-metric strong{font-size:clamp(26px,2.5vw,38px);white-space:nowrap;letter-spacing:-.04em}.wg-week-metrics .rp-metric strong small{font-size:12px;font-weight:500;letter-spacing:0}.wg-week-metrics .rp-metric>small{display:block;font-size:11px;line-height:1.7}
-.wg-week-chart{margin-bottom:20px;min-width:0}.wg-chart-heading{margin-bottom:24px}.wg-chart-heading h3,.wg-chart-heading h2{margin:10px 0 0;font-size:23px;line-height:1.3;letter-spacing:-.025em}.wg-chart-heading label,.wg-river-select{display:grid;gap:8px;font-size:12px;color:var(--muted)}.wg-chart-heading select,.wg-river-select select{font:inherit;min-height:44px;max-width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px 12px}.wg-chart-canvas{height:260px;width:100%;min-width:0}.wg-week-table h3{font-size:20px;margin:0 0 20px}.wg-week-table table{min-width:680px;width:100%;font-size:13px;border-collapse:collapse}.wg-week-table th{font-weight:500;color:var(--muted);font-size:11px;text-align:left;line-height:1.5;max-width:145px}.wg-week-table th small{display:block;font-size:10px}.wg-week-table th,.wg-week-table td{padding:14px 12px;border-bottom:1px solid var(--border)}.wg-week-table tbody tr:last-child td{border-bottom:0}.wg-week-table td{font-variant-numeric:tabular-nums}.wg-week-table td:first-child{white-space:nowrap;font-weight:600}.wg-weekly-analytics{padding-bottom:24px;margin-bottom:32px;border-bottom:1px solid var(--border)}.wg-river-select{max-width:320px;margin-bottom:28px}.wg-live-readings .rp-kicker{display:flex;align-items:center;gap:8px}.wg-live-grid{display:grid;gap:12px;margin-top:24px}.wg-live-grid>div{display:flex;justify-content:space-between;gap:16px;padding-top:12px;border-top:1px solid var(--border);font-size:13px}.wg-live-grid span{color:var(--muted)}
-.wg-river-filters .wg-live-filter{display:flex;align-items:flex-start;gap:10px;line-height:1.5;font-size:12px;margin-top:20px;color:var(--muted)}.wg-live-filter input{width:16px;height:16px;margin:1px 0 0;accent-color:var(--teal)}.wg-river-list{display:grid;gap:10px;margin-top:24px}.wg-river-list>button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:72px;border:1px solid var(--border);border-radius:10px;padding:14px 12px;background:transparent;color:var(--text)}.wg-river-list>button.active{background:var(--surface-2);border-color:var(--teal)}.wg-river-list>button>span{display:grid;gap:7px}.wg-river-list b{font-size:13px}.wg-river-list small{font-size:10px;color:var(--muted)}.wg-river-list svg{color:var(--teal);flex-shrink:0}.wg-river-panel .wg-demo-badge{margin-top:12px}.wg-river-panel>.rp-coordinates{flex-wrap:wrap;font-size:12px;font-variant-numeric:tabular-nums}.wg-river-panel>.rp-button{margin-top:12px}
+.wg-week-chart{margin-bottom:20px;min-width:0}.wg-chart-heading{margin-bottom:24px}.wg-chart-heading h3,.wg-chart-heading h2{margin:10px 0 0;font-size:23px;line-height:1.3;letter-spacing:-.025em}.wg-chart-heading label{display:grid;gap:8px;font-size:12px;color:var(--muted)}.wg-chart-heading select,.wg-river-select select{font:inherit;min-height:44px;max-width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px 12px}.wg-chart-canvas{height:260px;width:100%;min-width:0}.wg-week-table h3{font-size:20px;margin:0 0 20px}.wg-week-table table{min-width:680px;width:100%;font-size:13px;border-collapse:collapse}.wg-week-table th{font-weight:500;color:var(--muted);font-size:11px;text-align:left;line-height:1.5;max-width:145px}.wg-week-table th small{display:block;font-size:10px}.wg-week-table th,.wg-week-table td{padding:14px 12px;border-bottom:1px solid var(--border)}.wg-week-table tbody tr:last-child td{border-bottom:0}.wg-week-table td{font-variant-numeric:tabular-nums}.wg-week-table td:first-child{white-space:nowrap;font-weight:600}.wg-live-readings .rp-kicker{display:flex;align-items:center;gap:8px}.wg-live-grid{display:grid;gap:12px;margin-top:24px}.wg-live-grid>div{display:flex;justify-content:space-between;gap:16px;padding-top:12px;border-top:1px solid var(--border);font-size:13px}.wg-live-grid span{color:var(--muted)}
+.wg-river-filters .wg-live-filter{display:flex;align-items:flex-start;gap:10px;line-height:1.5;font-size:12px;margin-top:20px;color:var(--muted)}.wg-live-filter input{width:16px;height:16px;margin:1px 0 0;accent-color:var(--teal)}.wg-river-list{display:grid;gap:10px;margin-top:24px}.wg-river-list>button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:72px;border:1px solid var(--border);border-radius:10px;padding:14px 12px;background:transparent;color:var(--text)}.wg-river-list>button.active{background:var(--surface-2);border-color:var(--teal)}.wg-river-list>button>span{display:grid;gap:7px}.wg-river-list b{font-size:13px}.wg-river-list small{font-size:10px;color:var(--muted)}.wg-river-list svg{color:var(--teal);flex-shrink:0}.wg-river-panel>.rp-coordinates{flex-wrap:wrap;font-size:12px;font-variant-numeric:tabular-nums}.wg-river-panel>.rp-button{margin-top:12px}
 @media(max-width:1000px){.wg-week-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.wg-week-heading{align-items:flex-start}.wg-week-heading>.rp-button{flex-shrink:0}}
-@media(max-width:600px){.wg-week-heading{flex-direction:column;gap:16px}.wg-week-heading>.rp-button{width:100%}.wg-week-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wg-week-metrics .rp-metric{padding:18px 14px}.wg-chart-heading{align-items:flex-start;flex-direction:column;gap:16px}.wg-chart-heading label{width:100%}.wg-chart-canvas{height:225px}.wg-demo-notice{padding:14px;font-size:12px}.wg-river-select{max-width:none}.wg-river-list{grid-template-columns:repeat(2,minmax(0,1fr))}.wg-river-list>button{min-width:0}.wg-river-list b{font-size:12px}.wg-river-list svg{display:none}}
-@media print{.wg-week-heading>.rp-button,.wg-chart-heading label{display:none}.wg-demo-notice,.wg-demo-badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wg-week-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}.wg-week-chart,.wg-week-table,.wg-demo-notice{break-inside:avoid}}
+@media(max-width:600px){.wg-week-heading{flex-direction:column;gap:16px}.wg-week-heading>.rp-button{width:100%}.wg-week-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wg-week-metrics .rp-metric{padding:18px 14px}.wg-chart-heading{align-items:flex-start;flex-direction:column;gap:16px}.wg-chart-heading label{width:100%}.wg-chart-canvas{height:225px}.wg-river-list{grid-template-columns:repeat(2,minmax(0,1fr))}.wg-river-list>button{min-width:0}.wg-river-list b{font-size:12px}.wg-river-list svg{display:none}}
+@media print{.wg-week-heading>.rp-button,.wg-chart-heading label{display:none}.wg-week-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}.wg-week-chart,.wg-week-table{break-inside:avoid}}
 .wg-auth{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:80px;padding-block:72px 96px;min-height:calc(100svh - 132px)}.wg-auth-intro h1{font-size:clamp(38px,4.5vw,64px);letter-spacing:-.04em;line-height:1.08;white-space:pre-line;margin:28px 0}.wg-auth-intro>p{color:var(--muted);font-size:15px;line-height:1.8;max-width:420px}.wg-access-note{display:flex;align-items:center;gap:12px;margin-top:40px;color:var(--teal);font-size:12px}.wg-auth-card{padding:32px;max-width:540px;width:100%;justify-self:end}.wg-role-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:28px}.wg-role-tabs>button{display:flex;flex-direction:column;align-items:center;gap:9px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);padding:14px 6px;font-size:11px;min-height:72px;line-height:1.4}.wg-role-tabs>button.active{border-color:var(--teal);background:var(--surface-2);color:var(--heading)}.wg-auth-card h2{font-size:28px;line-height:1.2;letter-spacing:-.035em;margin:0 0 12px}.wg-role-description{font-size:13px;line-height:1.7;color:var(--muted);margin-bottom:24px}.wg-login-form{display:grid;gap:20px}.wg-login-form label{display:flex;flex-direction:column;gap:9px;font-size:12px}.wg-login-form input,.wg-status-control select,.wg-report-filters select{min-height:48px;width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}.wg-login-form input{font-size:16px}.wg-login-form small{font-size:11px;color:var(--muted)}
 .wg-report-board{margin-top:40px}.wg-report-board>.rp-page-title h1{font-size:clamp(32px,4vw,48px)}.wg-success{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--forest);border-radius:10px;font-size:13px;color:var(--heading)}.wg-report-filters{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:24px 0}.wg-report-filters label{display:grid;gap:8px;font-size:12px}.wg-report-filters>span{font-size:12px;color:var(--muted);padding-bottom:14px}.wg-report-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.rp-two-grid .wg-report-list{grid-template-columns:1fr}.wg-report{padding:24px;min-width:0;overflow-wrap:anywhere}.wg-report-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.wg-report-top>small{font-size:10px;color:var(--muted)}.wg-report-kind,.wg-status{font-size:10px;line-height:1.5;padding:5px 8px;border-radius:5px;background:var(--surface-2);color:var(--heading)}.wg-report-kind.real{background:var(--teal);color:var(--milk)}.wg-status{margin-left:auto;border:1px solid var(--border)}.wg-status.reviewing{background:var(--sand);color:var(--ink)}.wg-status.resolved{background:var(--forest);color:var(--milk)}.wg-report h3{font-size:19px;line-height:1.3;margin:20px 0 12px}.wg-report>p{font-size:13px;line-height:1.7;color:var(--muted)}.wg-report-meta{display:grid;gap:5px;font-size:11px;color:var(--muted);margin-top:20px}.wg-status-control{display:grid;gap:8px;margin-top:20px;font-size:11px}.wg-status-control select{font-size:12px;min-height:44px}
 .wg-document-viewer{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface-2)}.wg-document-tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border)}.wg-page-controls{display:flex;align-items:center;gap:6px}.wg-page-controls select{font:inherit;font-size:12px;min-height:44px;border:1px solid var(--border);border-radius:6px;padding:0 10px;color:var(--text);background:var(--bg)}.wg-zoom-value{font-size:12px;min-width:45px;text-align:center;font-variant-numeric:tabular-nums}.wg-page-scroll{overflow:auto;max-height:80svh;overscroll-behavior:contain;padding:16px}.wg-page-image{min-width:100%;margin:auto}.wg-page-image>img{display:block;width:100%;height:auto;max-width:none;aspect-ratio:16/9;object-fit:contain;background:white}.wg-document-caption{font-size:11px;text-align:center;padding:8px 16px 16px;line-height:1.6;color:var(--muted);margin:0}.wg-page-thumbnails{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:24px}.wg-page-thumbnails>button{position:relative;overflow:hidden;padding:4px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--heading)}.wg-page-thumbnails>button.active{border:2px solid var(--teal);padding:3px}.wg-page-thumbnails img{display:block;width:100%;height:auto;border-radius:4px}.wg-page-thumbnails span{display:block;padding:6px;font-size:11px}.wg-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -273,7 +273,6 @@
 .wg-density-map {--density-bg:#03042a;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:580px;height:100%;border-radius:16px;background:var(--density-bg);color:#F4F5EF}
 .wg-density-topline {position:absolute;left:18px;right:60px;top:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
 .wg-density-topline>span {display:inline-flex;align-items:center;gap:7px;background:var(--chestnut);color:var(--milk);padding:8px 10px;border-radius:6px;font-size:14px;font-weight:600;line-height:1.4}
-.wg-density-topline .wg-density-demo {font-size:11px;letter-spacing:.04em;color:var(--terracotta);font-weight:650}
 .wg-density-tools {position:absolute;left:18px;top:72px;right:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
 .wg-density-tools label {pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 12px;background:var(--chestnut);color:var(--milk);border:1px solid color-mix(in srgb,var(--sand) 35%,transparent);border-radius:8px;font-size:14px;line-height:1.4;cursor:pointer}
 .wg-density-tools input {accent-color:var(--terracotta);width:16px;height:16px;margin:0}
@@ -312,7 +311,6 @@
  .wg-density-map {min-height:530px;height:530px}
  .wg-density-topline {left:12px;right:60px;top:12px;gap:6px}
  .wg-density-topline>span {font-size:13px;padding:7px 9px}
- .wg-density-topline .wg-density-demo {font-size:10px}
  .wg-density-tools {top:84px;left:12px;right:12px}
  .wg-density-tools label {font-size:13px;padding-inline:9px}
  .wg-density-legend {left:12px;right:12px;bottom:65px;padding:14px 12px 10px}
@@ -361,9 +359,6 @@
 .wg-run[data-compact=true] {background:none;border:0;padding:0;gap:10px}
 .wg-run[data-compact=true] p {font-size:13px}
 .wg-hero .wg-run {border-top:1px solid var(--border);border-radius:0;padding-top:20px;max-width:465px}
-.wg-example {border-top:1px solid var(--border);margin-top:32px}
-.wg-example summary {cursor:pointer;padding-block:22px;color:var(--muted);font-size:15px;font-weight:500}
-.wg-example summary:hover,.wg-example[open] summary {color:var(--teal)}
 .wg-live-grid b {font-variant-numeric:tabular-nums;text-align:right}
 .wg-live-grid span {overflow-wrap:anywhere}
 .wg-water-page .rp-water-bottom {grid-template-columns:1fr 1.1fr;align-items:stretch}
@@ -401,7 +396,6 @@
 }
 @media(prefers-reduced-motion:no-preference){
  .wg-run strong {animation:wg-state-in var(--normal) var(--ease)}
- .wg-example[open] .wg-week {animation:wg-state-in var(--normal) var(--ease)}
 }
 @keyframes wg-state-in {from{opacity:.55;transform:translateY(4px)}}
 
@@ -478,4 +472,192 @@ body:has(.wg-lightbox[open]) {overflow:hidden}
  .rp-header-main {gap:12px}
  .rp-header-guest .rp-brand img {width:136px}
  .rp-header-guest .rp-header-actions {gap:4px}
+}
+
+/* Late sun over the Ishim. Teal remains the live telemetry colour. */
+:root {--sun:#ffda46}
+.wg-hero {padding-block:clamp(42px,5.2vw,80px);min-height:min(750px,calc(100svh - 84px))}
+.wg-hero h1 {font-weight:650;letter-spacing:-.046em}
+.wg-hero-title-accent,.wg-hero .wg-title-period,.wg-hero-footnote svg,.wg-gallery .wg-frame-info>span,
+.rp-header-guest .desktop-action,.dark .rp-header-guest .desktop-action {color:var(--sun)}
+.rp-header-guest .desktop-action {border-color:var(--sun)}
+.wg-hero .wg-start,.wg-photo-progress span {background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.wg-hero .wg-start {font-weight:650}
+.wg-hero-summary {max-width:42ch;text-wrap:pretty}
+.wg-hero .wg-run[data-state="offline"] {--signal:var(--muted)}
+.wg-hero-footnote {font-weight:550;color:var(--text)}
+.wg-stage::before {
+ content:"";position:absolute;inset:-14% -4% 0;pointer-events:none;
+ background:radial-gradient(ellipse 50% 46% at 50% 46%,#ffce4838 0%,#ffb83d16 50%,transparent 100%);
+}
+.wg-sunset {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wg-stage[data-cutout=false] .wg-sunset {opacity:.17}
+.wg-stage .wg-frame {inset:10% 3% 3%}
+.wg-stage[data-cutout=false] .wg-frame {inset:0}
+.wg-hull {position:absolute;inset:0;display:block}
+.wg-stage .wg-isolines {stroke-opacity:.24;inset:0 -5% -8%;height:108%}
+.wg-stage .wg-isolines .wg-trace {stroke:#fff290;stroke-width:2}
+.wg-river-passage .wg-passage-current {stroke:var(--sun)}
+.wg-river-passage p {text-wrap:balance}
+.wg-stage .wg-enlarge>svg,.wg-stage .wg-replay {background:#081925dc}
+.wg-hero .wg-frame-controls button:last-child {background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.wg-hero :focus-visible {outline:3px solid var(--sun);outline-offset:4px}
+@media(hover:hover) and (pointer:fine) {
+ .wg-hero .wg-start:hover,.rp-header-guest .desktop-action:hover,.wg-hero .wg-frame-controls button:last-child:hover {
+   background:#ffe987;border-color:#ffe987;color:var(--ink)
+ }
+ .wg-hero .wg-start:hover svg {transform:translate(2px,-2px)}
+ .wg-hero .rp-text-link:hover {color:var(--sun)}
+ .wg-hero .wg-enlarge:hover>svg,.wg-hero .wg-replay:hover {border-color:var(--sun);color:var(--sun)}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .wg-solar-disc {animation:wg-rise 1s var(--ease) both;transform-origin:352px 271px}
+ .wg-reflection {animation:wg-glimmer 3.4s ease-in-out infinite alternate}
+ .wg-orbit {transform-origin:352px 271px;animation:wg-arc 18s ease-in-out infinite alternate}
+ .wg-wake {transform-origin:350px 381px;animation:wg-ripple 6s ease-out infinite}
+ .wg-stage[data-cutout=true] .wg-hull {animation:wg-float 6.4s ease-in-out infinite;transform-origin:50% 70%}
+ .wg-stage .wg-isolines .wg-trace {animation:wg-draw-current 5.8s ease-in-out infinite}
+ .wg-stage .wg-trace:nth-last-child(2) {animation-delay:-1.5s}
+ .wg-stage .wg-trace:nth-last-child(3) {animation-delay:-3s}
+ .wg-stage .wg-trace:nth-last-child(4) {animation-delay:-4.5s}
+ .wg-stage[data-still=true] :is(.wg-reflection,.wg-orbit,.wg-wake,.wg-hull,.wg-isolines .wg-trace),
+ .wg-gallery:has(dialog[open]) .wg-stage * {animation-play-state:paused}
+ .wg-start svg,.wg-sunset {transition:transform .25s var(--ease),opacity .3s ease}
+ .wg-title-period {display:inline-block;animation:wg-buoy .82s .38s both}
+}
+@keyframes wg-rise {from{opacity:0;transform:translateY(42px) scale(.88)}}
+@keyframes wg-arc {from{transform:rotate(4deg)}to{transform:rotate(176deg)}}
+@keyframes wg-glimmer {from{transform:translateX(-13px)}to{transform:translateX(13px)}}
+@keyframes wg-ripple {0%{opacity:0;transform:scale(.46)}22%{opacity:.5}100%{opacity:0;transform:scale(1.24,1.55)}}
+@keyframes wg-float {0%,100%{transform:translateY(-1%) rotate(-.6deg)}50%{transform:translateY(1%) rotate(.6deg)}}
+@keyframes wg-buoy {0%{transform:translateY(-.55em);opacity:0}45%{transform:translateY(0);opacity:1}70%{transform:translateY(-.13em)}100%{transform:translateY(0)}}
+@media(max-width:760px) {
+ .wg-hero {min-height:0;padding-block:28px 38px;gap:18px}
+ .wg-hero-summary {max-width:38ch}
+ .wg-stage .wg-replay {right:auto;left:0}
+ .wg-stage .wg-frame {inset:13% 1% 4%}
+ .wg-stage .wg-sunset {top:2%}
+ .wg-gallery figcaption {margin-top:8px}
+}
+
+/* Weekly water profiles and the separate receiver log */
+.rp-content:is(.wg-analytics,.wg-water-page) {padding-top:clamp(18px,2vw,34px)}
+.rp-content:is(.wg-analytics,.wg-water-page)>.rp-page-title {
+ margin-bottom:16px;padding-bottom:0;border:0;align-items:center;flex-direction:row;justify-content:space-between
+}
+:is(.wg-analytics,.wg-water-page) .rp-page-title h1 {margin:0;font-size:clamp(32px,3.5vw,52px)}
+.wg-water-page .rp-page-title p {margin-top:8px}
+.wg-week-nav,.wg-log-title {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 18px}
+.wg-week-nav {padding:4px 0 18px;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.wg-week-nav .wg-river-links,.wg-week-nav .wg-run {margin:0}
+.wg-week-nav .wg-run {max-width:100%}
+.wg-week-nav .wg-run strong {font-size:14px}
+.wg-week-nav .wg-run[data-state=offline] {--signal:var(--muted)}
+.wg-river-links :is([aria-current=page],[aria-pressed=true]),.wg-compare[aria-pressed=true] {
+ color:var(--tide);border-color:var(--tide);background:color-mix(in srgb,var(--tide) 10%,var(--deep-water))
+}
+.wg-week .wg-week-heading h2,.wg-log-title h2 {display:flex;align-items:center;gap:10px;font-size:clamp(19px,1.7vw,25px);letter-spacing:-.025em;margin:0 0 6px;line-height:1.3;font-weight:600}
+.wg-week-heading svg {flex:none}
+.wg-week-heading h2 svg {color:var(--sun)}
+.wg-week .wg-week-metrics .rp-metric {gap:8px;text-align:left;cursor:pointer;position:relative;padding:16px 18px}
+.wg-week-metrics button[aria-pressed=true] {background:linear-gradient(125deg,#16434a,var(--surface));border-color:var(--tide)}
+.wg-week-metrics button[aria-pressed=true]>span:first-child {color:var(--tide)}
+.wg-week .wg-week-metrics button>span {min-height:0;overflow-wrap:anywhere}
+.wg-week .wg-week-metrics button>span:first-child {font-size:13px;line-height:1.3;margin-bottom:auto}
+.wg-week .wg-week-metrics button strong {font-size:clamp(24px,2.3vw,34px);font-weight:600}
+.wg-week .wg-week-metrics .wg-trend-row {display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
+.wg-spark {max-width:50%;height:30px;color:var(--tide)}
+.wg-week-chart .wg-chart-heading {align-items:center;margin-bottom:12px}
+.wg-week-chart .wg-chart-heading h3 {margin:0;font-weight:600}
+.wg-week-chart .wg-delta {display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:8px 0 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.wg-delta b {color:var(--text);font-weight:600;margin-left:4px}
+.wg-chart-key {display:flex;gap:16px;flex-wrap:wrap;margin-block:10px;font-size:13px}
+.wg-chart-key span {display:flex;gap:7px;align-items:center}
+.wg-chart-key span::before {content:"";width:22px;border-top:3px solid var(--tide)}
+.wg-chart-key span+span::before {border-top:3px dashed var(--sun)}
+.wg-week-table :is(th,td)[data-selected=true] {color:var(--tide);background:color-mix(in srgb,var(--tide) 6%,transparent)}
+.wg-week-table .wg-other {color:var(--sun)}
+.wg-week-table td,.wg-week-table th {text-align:right}
+.wg-week-table :is(td,th):first-child {text-align:left}
+.wg-log-title {margin-bottom:16px}
+.wg-run-log {margin-top:28px;padding-top:26px;border-top:1px solid var(--border)}
+.wg-week button:focus-visible,.wg-week .rp-table-wrap:focus-visible {outline:3px solid var(--sun);outline-offset:3px}
+@media(hover:hover) and (pointer:fine) {
+ .wg-week-metrics button:hover {border-color:var(--tide)}
+ .wg-week-table tbody tr:hover {background:var(--surface-2)}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .wg-chart-canvas {animation:wg-state-in .32s var(--ease)}
+ .wg-week-metrics button {transition:border-color .2s var(--ease),transform .2s var(--ease)}
+ .wg-week-metrics button:active {transform:scale(.98)}
+}
+@media(max-width:1120px) and (min-width:981px) {
+ .wg-week .wg-week-metrics {grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+ .wg-week .wg-week-metrics .rp-metric {padding-inline:12px}
+ .wg-week .wg-week-metrics button>span:first-child {font-size:12px}
+}
+@media(max-width:980px) and (min-width:601px) {
+ .wg-week .wg-week-metrics {grid-template-columns:repeat(6,minmax(0,1fr))}
+ .wg-week-metrics button {grid-column:span 2}
+ .wg-week-metrics button:nth-child(n+4) {grid-column:span 3}
+}
+@media(max-width:600px) {
+ .wg-week .wg-week-metrics {gap:9px}
+ .wg-week .wg-week-metrics .rp-metric {padding:12px;gap:5px}
+ .wg-week .wg-week-metrics button>span:first-child {font-size:12px;hyphens:auto}
+ .wg-week-metrics .wg-spark {height:22px}
+ .wg-week-metrics button:last-child {grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr;align-items:center}
+ .wg-week-metrics button:last-child .wg-trend-row {grid-area:1/2/3/3;flex-direction:column-reverse;align-items:flex-end}
+ .wg-week-metrics button:last-child .wg-spark {max-width:100%;height:30px}
+ .wg-week-chart .wg-chart-heading {align-items:flex-start;gap:12px}
+ .wg-week .wg-week-heading {gap:10px;margin-bottom:12px}
+ .wg-week-heading .rp-button,.wg-week .wg-compare {width:auto;font-size:12px;min-height:44px;padding:8px 13px}
+ .wg-week-nav .wg-river-links {display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+ .wg-river-links .rp-button {padding:10px 6px;gap:5px;font-size:12px}
+ .wg-week .wg-chart-heading h3 {font-size:19px;overflow-wrap:anywhere}
+ .wg-week .wg-week-chart,.wg-week .wg-week-table {padding:16px 12px}
+ .wg-week-table :is(th,td):first-child {position:sticky;left:0;background:var(--surface);box-shadow:1px 0 var(--border)}
+ .wg-analytics .rp-page-title button {min-height:44px;padding-inline:12px}
+ .wg-week .wg-week-heading p {font-size:12px}
+ .wg-week-nav {margin-bottom:14px;padding-bottom:14px}
+}
+@media print {
+ .wg-week .wg-week-metrics {grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .wg-week .wg-week-metrics button.rp-metric {grid-column:auto;padding:8px}
+ .wg-week .wg-week-metrics button>span:first-child {font-size:10px;hyphens:auto}
+ .wg-week .wg-week-metrics button strong small {font-size:10px}
+ .wg-week .wg-week-metrics button strong {font-size:18px}
+ .wg-week-nav .wg-river-links,.wg-spark {display:none}
+ .wg-week {--tide:#00685e;--sun:#8d5900;--text:#152832;--heading:#081925;--muted:#325061;--surface:white}
+ .wg-week * {background:transparent!important}
+ .wg-week-table table {min-width:0}
+ .wg-week-table :is(th,td) {padding:6px;font-size:10px}
+}
+.wg-ble-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-block:16px}
+.wg-ble-actions .rp-button {min-height:46px;white-space:normal}
+.tilt-device-controls .wg-ble-actions {margin:0}
+@media(max-width:600px) {
+ .wg-ble-actions,.wg-ble-actions .rp-button {width:100%}
+}
+.wg-chart-key {align-items:center}
+.wg-chart-key small {margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.wg-water-page>.wg-live-readings {margin-bottom:26px}
+.wg-water-page>.wg-live-readings .wg-run {margin-top:0}
+.wg-water-page .rp-water-bottom>.rp-google-map:only-child {grid-column:1/-1}
+@media(min-width:981px) {
+ .wg-water-page>.wg-live-readings .wg-live-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+ .wg-water-page>.wg-live-readings .wg-live-grid>div {flex-direction:column}
+ .wg-water-page>.wg-live-readings .wg-live-grid b {text-align:left;font-size:20px}
+}
+@media(max-width:600px) {.wg-chart-key small {margin-left:0}}
+@media print {
+ @page {margin:12mm}
+ .wg-analytics {--heading:#081925;--muted:#325061;--text:#162b38;--border:#809ba2;--surface:white}
+ .wg-week .wg-chart-canvas {height:auto}
+ .wg-week .recharts-wrapper,.wg-week .recharts-surface,.wg-week .recharts-responsive-container {
+   width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important
+ }
+ .wg-week .recharts-responsive-container>div {overflow:visible!important;height:auto!important;width:100%!important}
+ .wg-week .recharts-tooltip-wrapper,.wg-run-log:not(:has(table)) {display:none!important}
+ .wg-run-log .rp-log-panel {break-inside:auto}
 }

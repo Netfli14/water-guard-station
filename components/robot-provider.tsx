@@ -1,14 +1,26 @@
 "use client";
 import {createContext,useContext,useEffect,useRef,useState,useCallback,type ReactNode} from "react";
-import {RobotBluetoothClient,type BluetoothAdapter} from "@/lib/bluetooth-client";
+import {RobotBluetoothClient,connectionError,pairedDeviceKey,restoreDevice,type BleDevice,type BluetoothAdapter} from "@/lib/bluetooth-client";
 import {isFresh,secureEndpoint,validateTelemetry,type Reading,type Telemetry} from "@/lib/robot-protocol";
 import { appendReading, cloudReading, readSnapshot, snapshotKey, writeSnapshot } from "@/lib/last-run";
 type ArchiveState="loading"|"ready"|"unavailable";
 type Connection="disconnected"|"connecting"|"connected"|"error";
 type RobotState={archive:ArchiveState;reading:Reading|null;history:Reading[];connection:Connection;deviceName:string;error:string;fresh:boolean;transport:string;
-  connectBluetooth:()=>Promise<void>;connectNetwork:(url:string)=>void;disconnect:()=>void;stop:()=>Promise<void>;stopState:string};
+  canReconnect:boolean;connectBluetooth:(reconnect?:boolean)=>Promise<void>;connectNetwork:(url:string)=>void;disconnect:()=>void;stop:()=>Promise<void>;stopState:string};
 const Context=createContext<RobotState|null>(null);
 export function RobotProvider({children}:{children:ReactNode}) {
+  const [knownDevice,setKnownDevice]=useState<BleDevice|null>(null);
+  useEffect(()=>{
+    const adapter=(navigator as Navigator&{bluetooth?:BluetoothAdapter}).bluetooth;
+    let alive=true;
+    try {
+      const id=sessionStorage.getItem(pairedDeviceKey);
+      if(id && adapter) void restoreDevice(adapter,id).then(device=>{
+        if(alive && device)setKnownDevice(current=>current ?? device);
+      });
+    } catch { /* In-memory reconnect remains available with blocked storage. */ }
+    return ()=>{alive=false};
+  },[]);
   const [history,setHistory]=useState<Reading[]>([]);
   const [archive,setArchive]=useState<ArchiveState>("loading");
   const [confirmed,setConfirmed]=useState<Reading|null>(null);
@@ -61,15 +73,35 @@ export function RobotProvider({children}:{children:ReactNode}) {
     setConnection("disconnected");setTransport("");setDeviceName("");
   },[]);
   function begin(kind:string){disconnect();setConfirmed(null);lastSeq.current=-1;lastBoot.current="";setStopState("");setError("");activeTransport.current=kind;setTransport(kind);setConnection("connecting")}
-  async function connectBluetooth(){
+  async function connectBluetooth(reconnect=false){
+    if(client.current && activeTransport.current==="bluetooth")return;
     if(!window.isSecureContext){setError("https_required");return}
     const adapter=(navigator as Navigator&{bluetooth?:BluetoothAdapter}).bluetooth;
     if(!adapter){setError("bluetooth_unsupported");return}
     begin("bluetooth");
     const current=new RobotBluetoothClient(packet=>{if(client.current===current)accept(packet,"bluetooth")},()=>{if(client.current!==current)return;disconnect();setError("disconnected")},code=>{if(client.current===current)setError(code)});
     client.current=current;
-    try{const name=await current.connect(adapter);if(client.current===current){setDeviceName(name);setConnection("connected")}}
-    catch(e){if(client.current!==current)return;activeTransport.current="";setTransport("");setConnection("error");setError(e instanceof Error&&e.message==="cancelled"?"cancelled":"connection_failed")}
+    try {
+      const name=await current.connect(adapter, reconnect ? knownDevice : null);
+      if (client.current !== current) return;
+      const device=current.verifiedDevice;
+      setKnownDevice(device);
+      try {
+        if(device?.id) sessionStorage.setItem(pairedDeviceKey,device.id);
+        else sessionStorage.removeItem(pairedDeviceKey);
+      } catch {}
+      setDeviceName(name); setConnection("connected");
+    } catch(e) {
+      if(client.current!==current)return;
+      client.current=null;
+      activeTransport.current="";setTransport("");
+      const reason=connectionError(e);
+      if (reconnect && (reason==="permission_denied" || reason==="wrong_service")) {
+        setKnownDevice(null);
+        try { sessionStorage.removeItem(pairedDeviceKey); } catch {}
+      }
+      setConnection(reason==="cancelled"?"disconnected":"error");setError(reason);
+    }
   }
   function connectNetwork(url:string){
     try{
@@ -130,6 +162,6 @@ export function RobotProvider({children}:{children:ReactNode}) {
     const timer=setInterval(poll,5000);return()=>{alive=false;controller.abort();clearInterval(timer)};
   },[accept]);
   const fresh=confirmed===reading&&isFresh(reading,now)&&(reading?.source==="cloud"||(connection==="connected"&&reading?.source===transport));
-  return <Context.Provider value={{archive,reading,history,connection,deviceName,error,fresh,transport,connectBluetooth,connectNetwork,disconnect,stop,stopState}}>{children}</Context.Provider>;
+  return <Context.Provider value={{archive,reading,history,connection,deviceName,error,fresh,transport,canReconnect:!!knownDevice,connectBluetooth,connectNetwork,disconnect,stop,stopState}}>{children}</Context.Provider>;
 }
 export function useRobot(){const value=useContext(Context);if(!value)throw new Error("RobotProvider unavailable");return value}

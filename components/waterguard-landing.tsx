@@ -23,7 +23,7 @@ export function WaterGuardLanding({ language, footer }: { language: Language; fo
             "Астана · река Ишим", "Астана · Есіл өзені", "Astana · Ishim River")}</span></div>
           <h1 id="wg-title"><span className="wg-title-line"><span>Water Guard</span></span><span className="wg-title-line wg-hero-title-accent"><span>Station<span className="wg-title-period">.</span></span></span></h1>
           <p className="wg-hero-summary">{copy(language,
-            "Робот RC-01 собирает мусор с поверхности реки. Датчики передают показатели качества воды.",
+            "RC-01 собирает плавающий мусор и передаёт на станцию данные о качестве воды в реке.",
             "RC-01 роботы өзен бетіндегі қоқысты жинайды. Датчиктер су сапасының көрсеткіштерін жібереді.",
             "RC-01 collects floating litter from the river. Its sensors send water quality readings to the station.")}</p>
           <RunStatus language={language} compact />
