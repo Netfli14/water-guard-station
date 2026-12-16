@@ -17,40 +17,23 @@
 @media(max-width:760px){.wg-auth{grid-template-columns:1fr;gap:32px;padding-block:40px 56px;min-height:0}.wg-auth-intro h1{font-size:42px;margin-block:20px}.wg-auth-intro>p{margin:0;max-width:540px}.wg-access-note{display:none}.wg-auth-card{justify-self:start;max-width:none}.wg-report-board{margin-top:28px}.wg-report{padding:20px}.wg-page-scroll{padding:8px}.wg-document-tools{padding:8px;gap:4px}.wg-page-controls{gap:0}.wg-page-thumbnails{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}.rp-tabs-inner{overflow:visible;gap:0 20px}.rp-tabs a{white-space:normal}.rp-brand img{width:144px}.wg-document-caption{font-size:10px}}
 @media(max-width:400px){.wg-auth-card{padding:20px}.wg-auth-intro h1{font-size:36px}.wg-role-tabs>button{font-size:10px}.rp-header-main{gap:4px}.rp-brand img{width:132px}.rp-header-actions .rp-icon-button{padding-inline:6px;min-width:36px}.wg-document-tools .rp-icon-button{min-width:36px;padding:6px}.wg-report-filters{align-items:start;flex-direction:column;gap:8px}.wg-report-filters>span{padding:0}}
 
-/* The photographs are from the project's supplied presentation. */
+/* Landing typography and spacing */
 .wg-hero {
- display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
- align-items:center; gap:clamp(32px,5vw,80px); padding-block:64px 80px;
- min-height:700px;
+ display:grid;grid-template-columns:minmax(0,.89fr) minmax(0,1.11fr);
+ align-items:center;gap:clamp(32px,4.4vw,72px);padding-block:clamp(44px,6.5vw,90px);
+ min-height:min(740px,calc(100svh - 88px));
 }
 .wg-hero-main {min-width:0}
 .wg-hero h1 {
- margin:0; color:var(--heading); font-size:clamp(52px,6.3vw,88px);
- line-height:1.06; letter-spacing:-.04em; font-weight:700; text-wrap:initial;
+ margin:0;color:var(--heading);font-size:clamp(48px,6.48vw,92px);
+ line-height:1;letter-spacing:-.04em;font-weight:620;text-wrap:initial;
 }
-.wg-hero-title-accent {display:block;color:var(--teal)}
-.wg-title-period {color:var(--action)}
-.wg-hero-summary {
- font-size:clamp(22px,2.05vw,28px); line-height:1.4; letter-spacing:-.025em;
- white-space:pre-line; color:var(--heading); margin:28px 0 18px;
-}
-.wg-hero-description {font-size:15px;line-height:1.85;max-width:440px;color:var(--muted);margin:0}
+.wg-title-period {color:var(--tide)}
+.wg-hero-summary {font-size:clamp(16px,1.4vw,20px);line-height:1.55;max-width:44ch;color:var(--text);margin:24px 0}
 .wg-hero .rp-actions {margin-top:32px;gap:24px}
 .wg-hero .wg-start {background:var(--action);border-color:var(--action);color:var(--on-action);min-height:54px;padding-inline:24px}
-.wg-hero-footnote {display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;line-height:1.6;margin-top:40px}
+.wg-hero-footnote {display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:20px}
 .wg-hero-footnote svg {color:var(--teal)}
-.wg-prototype-scene {position:relative;margin:0;min-width:0;height:560px;perspective:1100px;isolation:isolate}
-.wg-prototype-backdrop {position:absolute;inset:8px 0 0 16px;overflow:hidden;background:var(--deep-water);border-radius:140px 16px 16px 16px}
-.wg-prototype-backdrop svg {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--sand);stroke-width:1;opacity:.25}
-.wg-water-plane {position:absolute;width:86%;height:22%;bottom:100px;left:10%;background:var(--teal);border-radius:50%;transform:rotate(-12deg);opacity:.65}
-.wg-prototype-object {position:absolute;inset:40px -28px 80px -36px;transform-style:preserve-3d}
-.wg-prototype-arrival {width:100%;height:100%}
-.wg-prototype-robot {display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(10px 30px 22px #061e27a6)}
-.wg-prototype-caption {position:absolute;bottom:26px;left:48px;right:28px;color:var(--milk);display:flex;align-items:end;justify-content:space-between;gap:24px}
-.wg-prototype-caption>span {display:grid;gap:6px}
-.wg-prototype-caption b {font-size:19px;letter-spacing:-.02em;font-weight:600}
-.wg-prototype-caption>span>span {font-size:12px;color:var(--sand);font-variant-numeric:tabular-nums}
-.wg-prototype-caption p {font-size:11px;line-height:1.65;margin:0;max-width:150px;text-align:right;color:var(--sand)}
 .wg-mission {background:var(--deep-water);color:var(--milk);padding-block:88px;scroll-margin-top:96px}
 .wg-system-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(48px,7vw,112px);align-items:center}
 .wg-field-images {position:relative;min-width:0;min-height:420px;padding:24px 32px 50px 8px}
@@ -90,9 +73,8 @@
 .wg-role-row>svg {flex-shrink:0;color:var(--teal);transition:transform var(--fast) var(--ease)}
 .wg-role-row:active {transform:translateY(1px)}
 .dark .wg-mission {background:var(--deep-water)}
-.dark .wg-hero-title-accent {color:var(--sand)}
-.dark .wg-title-period {color:var(--terracotta)}
-.dark .wg-prototype-backdrop {background:var(--chestnut)}
+
+
 @media(hover:hover) and (pointer:fine) {
  .wg-hero .wg-start:hover {background:color-mix(in srgb,var(--action) 87%,var(--chestnut));border-color:transparent}
  .wg-role-row:hover>svg {transform:translate(3px,-3px)}
@@ -100,8 +82,7 @@
 }
 @media(max-width:1100px) {
  .wg-hero {gap:32px;min-height:620px;padding-block:48px 64px}
- .wg-hero h1 {font-size:clamp(48px,6.3vw,70px)}
- .wg-prototype-scene {height:500px}
+ .wg-hero h1 {font-size:clamp(44px,6vw,70px)}
  .wg-system-layout {gap:48px}
  .wg-field-images {min-height:360px;padding-right:16px}
  .wg-join {gap:48px}
@@ -110,17 +91,10 @@
 }
 @media(max-width:760px) {
  .wg-hero {grid-template-columns:1fr;min-height:0;gap:32px;padding-block:40px 48px}
- .wg-hero h1 {font-size:clamp(48px,10vw,72px)}
- .wg-hero-summary {font-size:23px;margin-top:24px}
- .wg-hero-description {max-width:520px;font-size:14px;line-height:1.8}
+ .wg-hero h1 {font-size:clamp(46px,11.8vw,72px)}
+ .wg-hero-summary {font-size:16px;margin-block:16px 20px}
  .wg-hero .rp-actions {margin-top:26px;gap:20px}
- .wg-hero-footnote {margin-top:24px}
- .wg-prototype-scene {height:clamp(340px,74vw,480px);margin-top:8px}
- .wg-prototype-backdrop {inset:0 0 0 8px;border-top-left-radius:96px}
- .wg-prototype-object {inset:0 -12px 68px -16px}
- .wg-prototype-caption {left:30px;right:22px;bottom:22px}
- .wg-prototype-caption b {font-size:18px}
- .wg-water-plane {bottom:75px}
+ .wg-hero-footnote {margin-bottom:14px;font-size:13px}
  .wg-mission {padding-block:56px}
  .wg-system-layout {grid-template-columns:1fr;gap:44px}
  .wg-field-images {min-height:clamp(300px,68vw,390px);max-width:500px;width:100%;padding:12px 24px 40px 8px}
@@ -137,57 +111,35 @@
 }
 @media(max-width:400px) {
  .wg-hero h1 {font-size:clamp(42px,12vw,48px)}
- .wg-hero-summary {font-size:21px}
+ .wg-hero-summary {font-size:15px}
  .wg-hero .rp-actions {gap:12px}
  .wg-hero .wg-start {padding-inline:18px;font-size:13px}
  .wg-hero .rp-text-link {font-size:12px;gap:8px}
- .wg-prototype-scene {height:330px}
- .wg-prototype-caption {gap:16px;left:24px}
- .wg-prototype-caption p {max-width:115px;font-size:10px}
  .wg-role-row {gap:12px}
  .wg-role-row h3 {transition:color var(--fast) var(--ease);font-size:18px}
  .wg-role-row>svg {width:20px}
 }
 @media(prefers-reduced-motion:reduce) {
- .wg-prototype-robot {animation:none}
- .wg-prototype-object {transform:none!important}
  .wg-role-row:hover>svg {transform:none}
 }
 
 /* One focal arrival; supporting motion follows a user action or the scroll. */
 .wg-title-line {display:block;overflow:clip;padding-block:.08em;margin-block:-.08em}
 .wg-title-line>span {display:block}
-.wg-scene-replay {position:absolute;right:20px;top:28px;z-index:1;display:grid;place-items:center;width:44px;height:44px;border:1px solid color-mix(in srgb,var(--sand) 46%,transparent);border-radius:50%;color:var(--milk);background:var(--deep-water);cursor:pointer;transition:background 140ms var(--ease),transform 140ms var(--ease)}
-.wg-scene-replay:active {transform:scale(.94)}
-.wg-scene-replay:focus-visible {outline:2px solid var(--terracotta);outline-offset:4px}
-.wg-prototype-backdrop svg .wg-current-traces {stroke:var(--milk);stroke-width:2;opacity:0}
-.wg-prototype-backdrop svg {opacity:1}
-.wg-prototype-backdrop svg>path {opacity:.25}
 .rp-menu-symbol {display:grid;place-items:center;width:20px;height:20px}
 .rp-icon-button svg {flex-shrink:0}
 .rp-button>svg,.rp-text-link>svg,.wg-role-icon {transition:transform 180ms var(--ease),background 180ms var(--ease)}
 .rp-icon-button:active {transform:scale(.95)}
 .wg-role-row {transition:color 180ms var(--ease),transform 180ms var(--ease)}
 .wg-role-icon {transition:background 180ms var(--ease),color 180ms var(--ease),transform 180ms var(--ease)}
-@keyframes wg-title-uncover {from{transform:translateY(112%)}to{transform:translateY(0)}}
-@keyframes wg-prototype-arrive {from{transform:translateY(28px) rotate(-4deg) scale(.96)}to{transform:translateY(0) rotate(0) scale(1)}}
-@keyframes wg-stage-open {from{clip-path:inset(10% 0 0 6%)}to{clip-path:inset(0)}}
-@keyframes wg-current-pass {0%{stroke-dashoffset:300;opacity:0}18%{opacity:.7}80%{opacity:.5}100%{stroke-dashoffset:-1200;opacity:0}}
+@keyframes wg-title-uncover {from{transform:translateY(62%);opacity:.15}to{transform:translateY(0)}}
 @keyframes wg-route-arrive {from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference) {
- .wg-title-line>span {animation:wg-title-uncover 780ms cubic-bezier(.16,1,.3,1) both}
- .wg-title-line:nth-child(2)>span {animation-delay:100ms}
- .wg-prototype-arrival {animation:wg-prototype-arrive 900ms cubic-bezier(.16,1,.3,1) both}
- .wg-prototype-backdrop {animation:wg-stage-open 800ms cubic-bezier(.16,1,.3,1) both}
- .wg-prototype-backdrop svg .wg-current-traces {opacity:1}
- .wg-current-traces path {stroke-dasharray:260 1500;animation:wg-current-pass 2400ms cubic-bezier(.4,0,.2,1) both}
- .wg-current-traces path:nth-child(2) {animation-delay:180ms}
+ .wg-title-line>span {animation:wg-title-uncover var(--reveal) var(--ease) both}
+ .wg-title-line:nth-child(2)>span {animation-delay:60ms}
  .rp-route-view[data-landing=false] {animation:wg-route-arrive 300ms cubic-bezier(.16,1,.3,1) both}
 }
 @media(hover:hover) and (pointer:fine) {
- .wg-scene-replay:hover {background:var(--teal)}
- .wg-scene-replay:hover svg {transform:rotate(-35deg)}
- .wg-scene-replay svg {transition:transform 200ms var(--ease)}
  .wg-start:hover>svg {transform:translate(3px,-3px)}
  .wg-role-row:hover .wg-role-icon {transform:translateY(-2px);background:var(--sand);color:var(--deep-water)}
  .wg-process>button:hover .wg-process-icon {border-color:var(--terracotta)}
@@ -196,7 +148,6 @@
  .wg-flow {margin-top:28px}
  .wg-process>button {font-size:10px;gap:12px}
  .wg-flow-detail {min-height:96px}
- .wg-scene-replay {top:16px;right:16px}
  .rp-tabs,.rp-tabs.open {display:grid;grid-template-rows:0fr;visibility:hidden;pointer-events:none;transition:grid-template-rows 240ms cubic-bezier(.16,1,.3,1),visibility 240ms}
  .rp-tabs.open {grid-template-rows:1fr;visibility:visible;pointer-events:auto}
  .rp-tabs-clip {min-height:0;overflow:hidden}
@@ -204,21 +155,14 @@
 }
 @media(max-width:760px) and (prefers-reduced-motion:no-preference) {
  .wg-title-line>span {animation-duration:540ms}
- .wg-prototype-arrival {animation-duration:640ms}
- .wg-prototype-backdrop {animation:none}
- .wg-current-traces path {animation:none;opacity:0}
 }
 @media(prefers-reduced-motion:reduce) {
- .wg-title-line>span,.wg-prototype-arrival,.wg-prototype-backdrop,.rp-route-view {animation:none}
- .wg-prototype-backdrop svg,.wg-role-icon,.wg-scene-replay,.rp-button>svg,.wg-process-icon {transform:none!important}
- .wg-process>button,.wg-process-icon,.wg-role-icon,.wg-role-row,.wg-scene-replay,.rp-icon-button,.rp-tabs,.rp-button>svg {transition-duration:0ms}
+ .wg-title-line>span,.rp-route-view {animation:none}
+ .wg-role-icon,.rp-button>svg,.wg-process-icon {transform:none!important}
+ .wg-process>button,.wg-process-icon,.wg-role-icon,.wg-role-row,.rp-icon-button,.rp-tabs,.rp-button>svg {transition-duration:0ms}
 }
 
 /* Scroll-led river story. All sequences are finite or directly follow input. */
-.wg-prototype-scroll-pose {width:100%;height:100%}
-.wg-water-surface {position:absolute;left:3%;right:-3%;bottom:82px;height:170px;transform:rotate(-12deg)}
-.wg-water-surface svg {position:static;width:100%;height:100%;stroke:var(--sand);stroke-width:1;opacity:.42}
-.wg-water-surface ellipse {transform-box:fill-box;transform-origin:center;fill:none}
 .wg-river-passage {position:relative;isolation:isolate;overflow:clip;padding-block:58px 68px}
 .wg-river-passage>svg {position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:none;stroke:var(--teal);stroke-width:1;opacity:.2}
 .wg-river-passage .wg-passage-current {stroke:var(--action);stroke-width:3}
@@ -236,14 +180,6 @@
 .wg-story-controls>button:active {transform:scale(.96)}
 .wg-story-controls>button:focus-visible {outline:3px solid var(--milk);outline-offset:3px}
 .wg-story-visual {position:relative;isolation:isolate;height:clamp(360px,53svh,510px);overflow:hidden;border-radius:16px;background:var(--chestnut)}
-.wg-story-river {position:absolute;inset:0 0 110px;overflow:hidden;background:var(--teal)}
-.wg-story-river img {display:block;width:100%;height:100%;object-fit:cover;opacity:.62;transform:scale(1.08);transition:transform 900ms cubic-bezier(.16,1,.3,1)}
-.wg-story-visual[data-phase="1"] .wg-story-river img {transform:scale(1.15) translateY(-2%)}
-.wg-story-visual[data-phase="2"] .wg-story-river img {transform:scale(1.08) translateX(-2%)}
-.wg-story-photo-caption {position:absolute;top:18px;left:20px;color:var(--milk);font-size:11px;line-height:1.5;background:var(--deep-water);padding:7px 10px;border-radius:5px}
-.wg-story-hardware {position:absolute;left:0;right:0;top:28px;bottom:144px;pointer-events:none}
-.wg-story-hardware img {width:100%;height:100%;object-fit:contain;filter:drop-shadow(6px 20px 16px color-mix(in srgb,var(--chestnut) 48%,transparent))}
-.wg-story-hardware.is-station {left:27%;right:27%;top:20px;bottom:142px}
 .wg-story-signal {position:absolute;left:0;right:0;bottom:0;height:170px;padding:16px 24px 14px;background:var(--chestnut);color:var(--milk);border-top:1px solid color-mix(in srgb,var(--sand) 30%,transparent)}
 .wg-story-schematic {font-size:10px;color:var(--sand);line-height:1.5}
 .wg-story-graphic {height:80px}
@@ -277,16 +213,9 @@
 .wg-role-list>div:first-child .wg-role-row {padding-top:0}
 .wg-role-list>div:last-child .wg-role-row {border-bottom:0}
 @keyframes wg-copy-arrive {from{transform:translateY(20px);opacity:.3}to{transform:translateY(0);opacity:1}}
-@keyframes wg-surface-arrive {from{transform:scale(.65);opacity:0}to{transform:scale(1);opacity:.65}}
 @media(prefers-reduced-motion:no-preference) {
- .wg-hero-summary {animation:wg-copy-arrive 700ms 140ms cubic-bezier(.16,1,.3,1) both}
- .wg-hero-description {animation:wg-copy-arrive 700ms 220ms cubic-bezier(.16,1,.3,1) both}
- .wg-hero .rp-actions {animation:wg-copy-arrive 650ms 290ms cubic-bezier(.16,1,.3,1) both}
- .wg-hero-footnote {animation:wg-copy-arrive 600ms 360ms cubic-bezier(.16,1,.3,1) both}
- .wg-water-surface ellipse {animation:wg-surface-arrive 1300ms cubic-bezier(.16,1,.3,1) both}
- .wg-water-surface ellipse:nth-child(2) {animation-delay:90ms}
- .wg-water-surface ellipse:nth-child(3) {animation-delay:180ms}
- .wg-water-surface ellipse:nth-child(4) {animation-delay:270ms}
+ .wg-hero-summary {animation:wg-copy-arrive var(--reveal) 90ms var(--ease) both}
+ .wg-hero .rp-actions {animation:wg-copy-arrive var(--reveal) 160ms var(--ease) both}
  .wg-story[data-scroll=false] .wg-story-step[data-active=true]>div {animation:wg-copy-arrive 400ms cubic-bezier(.16,1,.3,1) both}
 }
 @media(hover:hover) and (pointer:fine) {
@@ -299,14 +228,13 @@
  .wg-story-controls>button {font-size:10px}
 }
 @media(max-width:760px) {
- .wg-water-surface {height:100px;bottom:65px}
  .wg-river-passage {padding-block:32px 44px}
  .wg-river-passage p {font-size:clamp(22px,5vw,34px);line-height:1.4;white-space:normal;max-width:25ch}
  .wg-motion-mission {padding-block:56px 40px}
  .wg-story {display:block;margin-top:32px}
  .wg-story-controls {gap:5px;margin-bottom:12px}
  .wg-story-controls>button {min-height:66px;font-size:10px}
- .wg-story-visual {height:390px}
+ .wg-story-visual {height:clamp(360px,92vw,440px)}
  .wg-story-stage-foot {font-size:10px;margin-top:12px}
  .wg-story-stage-foot>svg:last-child {display:none}
  .wg-story-steps {margin-top:24px}
@@ -321,9 +249,8 @@
  .wg-role-list .wg-role-row {padding-block:22px}
 }
 @media(prefers-reduced-motion:reduce) {
- .wg-hero-summary,.wg-hero-description,.wg-hero .rp-actions,.wg-hero-footnote,.wg-water-surface ellipse {animation:none}
- .wg-prototype-scroll-pose,.wg-water-surface,.wg-story-river img,.wg-story-step>div,.wg-story-step-mark,.wg-heading-mask>span {transform:none!important}
- .wg-story-river img,.wg-story-step>div,.wg-story-step-mark,.wg-story-step h3,.wg-story-step-arrow,.wg-story-controls>button {transition:none}
+ .wg-story-step>div,.wg-story-step-mark,.wg-heading-mask>span {transform:none!important}
+ .wg-story-step>div,.wg-story-step-mark,.wg-story-step h3,.wg-story-step-arrow,.wg-story-controls>button {transition:none}
  .wg-story-step-arrow {opacity:1;transform:none}
 }
 @media print {
@@ -368,9 +295,6 @@
 .wg-density-explainer p {font-size:14px;line-height:1.8;color:var(--muted);margin:0 0 18px}
 .wg-density-page .wg-river-panel>.rp-button {margin-top:24px}
 .wg-hero .wg-start {background:var(--terracotta);border-color:var(--terracotta);color:var(--chestnut)}
-.wg-prototype-backdrop svg .wg-current-traces {stroke:var(--terracotta)}
-.wg-prototype-caption>span>span {color:var(--terracotta)}
-.wg-title-period {color:var(--terracotta)}
 .rp-header-guest .desktop-action {border-color:var(--action);color:var(--action)}
 .dark .rp-header-guest .desktop-action {border-color:var(--terracotta);color:var(--terracotta)}
 @media(hover:hover) and (pointer:fine) {
@@ -421,3 +345,137 @@
 .wg-density-status p {margin:0}
 .wg-density-status button {margin-top:4px;min-height:44px;padding-inline:8px;color:var(--milk);background:transparent;border:1px solid var(--sand);border-radius:6px}
 .wg-raster-map:focus-visible {outline:3px solid var(--terracotta);outline-offset:-3px}
+
+/* RC-01 observation status. The date belongs to the packet, never to the map. */
+.wg-run {
+ display:flex;align-items:flex-start;gap:14px;margin-block:24px;padding:18px 20px;
+ border:1px solid var(--border);border-radius:12px;background:var(--surface);
+ --signal:var(--warn);
+}
+.wg-run[data-state="live"] {--signal:var(--tide)}
+.wg-run[data-state="waiting"] {--signal:var(--blue)}
+.wg-run>svg {color:var(--signal);flex:none;margin-top:2px}
+.wg-run strong {display:block;font-size:16px;line-height:1.4;font-weight:600;color:var(--signal)}
+.wg-run p {color:var(--muted);line-height:1.55;font-size:14px;margin:4px 0 0;overflow-wrap:anywhere}
+.wg-run time {font-variant-numeric:tabular-nums}
+.wg-run[data-compact=true] {background:none;border:0;padding:0;gap:10px}
+.wg-run[data-compact=true] p {font-size:13px}
+.wg-hero .wg-run {border-top:1px solid var(--border);border-radius:0;padding-top:20px;max-width:465px}
+.wg-example {border-top:1px solid var(--border);margin-top:32px}
+.wg-example summary {cursor:pointer;padding-block:22px;color:var(--muted);font-size:15px;font-weight:500}
+.wg-example summary:hover,.wg-example[open] summary {color:var(--teal)}
+.wg-live-grid b {font-variant-numeric:tabular-nums;text-align:right}
+.wg-live-grid span {overflow-wrap:anywhere}
+.wg-water-page .rp-water-bottom {grid-template-columns:1fr 1.1fr;align-items:stretch}
+.wg-water-page .rp-water-bottom>* {min-width:0}
+.wg-story-photo {position:absolute;inset:0 0 170px;display:grid;place-items:center;padding:14px;background:var(--surface)}
+.wg-story-photo img {width:100%;height:100%;position:absolute;inset:0;object-fit:contain;box-sizing:border-box;padding:14px}
+.wg-story-visual[data-phase="1"] img {object-fit:cover;padding:0;object-position:center 65%}
+.wg-story-visual[data-phase="3"] img {object-fit:cover;padding:0;object-position:center 45%}
+.wg-story-step-label {color:var(--tide)}
+.wg-story-step p,.wg-story-stage-foot {color:var(--muted)}
+.wg-story-controls>button {overflow-wrap:anywhere;min-width:0}
+.wg-river-passage p {font-size:clamp(26px,4.1vw,60px);white-space:normal;text-wrap:balance}
+.rp-device-workspace .rp-panel-head {flex-wrap:wrap;gap:12px}
+.rp-device-workspace .rp-row {gap:12px}
+.rp-device-workspace .rp-row b {text-align:right}
+.rp-device-workspace .rp-panel-head h2 {line-height:1.24}
+.rp-tabs-inner {overflow-x:auto}
+.rp-header .rp-icon-button:focus-visible,.rp-header a:focus-visible {outline-offset:-2px}
+.rp-metric small {font-size:12px}
+.rp-metric strong {overflow-wrap:anywhere}
+.rp-tabular,.wg-frame-info {font-variant-numeric:tabular-nums}
+.rp-button.danger-button:not(:disabled) {color:var(--danger);border-color:var(--danger)}
+@media(max-width:900px) {
+ .wg-water-page .rp-water-bottom {grid-template-columns:1fr}
+}
+@media(max-width:760px) {
+ .wg-hero {gap:28px;padding-block:28px 40px}
+ .wg-hero .wg-run {padding-top:16px;margin-block:16px}
+ .wg-run strong {font-size:15px}
+ .wg-run p {font-size:13px}
+ .wg-hero .rp-actions {margin-top:20px}
+ .wg-hero .wg-start {min-height:48px}
+ .wg-river-passage p {font-size:clamp(23px,6.8vw,36px)}
+ .rp-tabs-clip {max-height:calc(100dvh - 76px);overflow-y:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ .wg-run strong {animation:wg-state-in var(--normal) var(--ease)}
+ .wg-example[open] .wg-week {animation:wg-state-in var(--normal) var(--ease)}
+}
+@keyframes wg-state-in {from{opacity:.55;transform:translateY(4px)}}
+
+/* Photographs are cropped at export. The background lines follow the pointer,
+   while the hull, electronics and text retain their original proportions. */
+.wg-gallery {position:relative;margin:0;min-width:0}
+.wg-stage {position:relative;isolation:isolate;width:100%;aspect-ratio:1.36;touch-action:pan-y pinch-zoom}
+.wg-isolines {position:absolute;pointer-events:none;inset:-8% -5%;width:110%;height:116%;stroke:var(--tide);stroke-opacity:.2;stroke-width:1;fill:none;mask-image:radial-gradient(ellipse at center,black 44%,transparent 74%)}
+.wg-isolines .wg-trace {stroke-opacity:0}
+.wg-enlarge {display:block;position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in;border:none;padding:0;background:transparent;color:var(--text);border-radius:12px}
+.wg-frame {display:block;position:absolute;inset:0}
+.wg-frame img,.wg-zoomed img {display:block;position:absolute;inset:0;object-fit:contain;width:100%;height:100%;user-select:none}
+.wg-frame img[data-cutout=true] {filter:drop-shadow(0 22px 17px #020c1580)}
+.wg-frame img[data-cutout=false] {padding:20px 38px;object-fit:scale-down}
+.wg-enlarge>svg,.wg-replay,.wg-frame-controls button,.wg-close {
+ display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--text);padding:0;
+ background:var(--bg);border:1px solid var(--border);transition:color var(--fast),border-color var(--fast),background-color var(--fast),transform var(--normal) var(--ease)
+}
+.wg-enlarge>svg,.wg-replay {position:absolute;top:0;background:var(--deep-water);z-index:2}
+.wg-enlarge>svg {right:0;padding:12px}
+.wg-replay {right:52px}
+.wg-gallery figcaption,.wg-zoom-rail {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.wg-gallery figcaption {position:relative;margin-top:26px;padding-top:16px}
+.wg-frame-controls {display:flex;gap:8px}
+.wg-frame-info {display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 24px}
+.wg-frame-info>span {font-size:14px;color:var(--tide);font-weight:600}
+.wg-frame-info>span span {color:var(--muted);font-weight:400}
+.wg-frame-info b {font-size:17px;font-weight:550;line-height:1.25;color:var(--heading)}
+.wg-photo-progress {height:2px;background:var(--border);position:absolute;inset:0 0 auto;overflow:hidden}
+.wg-photo-progress span {height:100%;display:block;background:var(--tide)}
+.wg-lightbox {width:min(1120px,94vw);max-width:94vw;padding:24px;border-radius:16px;border:1px solid var(--border);margin:auto;color:var(--text);background:var(--bg)}
+.wg-lightbox::backdrop {background:#000b13ec}
+.wg-zoomed {position:relative;height:min(72dvh,850px);touch-action:pan-y pinch-zoom}
+.wg-close {position:absolute;top:14px;right:14px;z-index:1}
+.wg-zoom-rail {padding-top:16px;margin-top:16px;border-top:1px solid var(--border)}
+body:has(.wg-lightbox[open]) {overflow:hidden}
+.wg-gallery button:focus-visible {outline:3px solid var(--tide);outline-offset:2px}
+@media(hover:hover) and (pointer:fine) {
+ .wg-frame-controls button:hover,.wg-enlarge:hover>svg,.wg-replay:hover,.wg-close:hover {background:var(--surface-2);color:var(--tide);border-color:var(--tide)}
+ .wg-replay:hover svg {transform:rotate(-38deg)}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .wg-frame {animation:wg-hull-entry .64s var(--ease) both}
+ .wg-isolines .wg-trace {stroke-dasharray:.24 1.1;animation:wg-draw-current 1.55s ease-in-out both}
+ .wg-isolines .wg-trace:last-child {animation-delay:140ms}
+ .wg-frame-info b {animation:wg-state-in var(--normal) var(--ease)}
+ .wg-replay svg {transition:transform var(--normal) var(--ease)}
+ .wg-photo-progress span {transition:transform .36s var(--ease)}
+ .wg-frame-controls button:active,.wg-close:active,.wg-replay:active {transform:scale(.94)}
+ .wg-lightbox[open] {animation:wg-open-zoom .3s var(--ease)}
+}
+@keyframes wg-hull-entry {from{transform:translateY(18px) scale(.97);opacity:.3}}
+@keyframes wg-open-zoom {from{transform:scale(.97);opacity:.2}}
+@keyframes wg-draw-current {0%{stroke-dashoffset:.25;stroke-opacity:0}25%,64%{stroke-opacity:.85}100%{stroke-dashoffset:-1;stroke-opacity:0}}
+@media(max-width:980px) {
+ .wg-frame-info {flex-direction:column;gap:4px}
+ .wg-frame-info b {font-size:15px}
+ .wg-frame img[data-cutout=false] {padding:34px 8px 0}
+ .wg-hero h1 {font-size:clamp(40px,6vw,60px)}
+}
+@media(max-width:760px) {
+ .wg-hero h1 {font-size:clamp(43px,12.8vw,74px)}
+ .wg-stage {aspect-ratio:1.27}
+ .wg-gallery figcaption {margin-top:12px;padding-top:12px}
+ .wg-lightbox {padding:14px}
+ .wg-zoomed {height:66dvh}
+ .wg-enlarge>svg,.wg-replay {top:-5px}
+}
+@media(min-width:761px) and (max-width:960px) {
+ .wg-hero .rp-actions {gap:12px}
+ .wg-hero .wg-start {padding-inline:14px;font-size:13px}
+ .wg-hero .rp-text-link {font-size:13px;gap:6px}
+ .wg-landing-nav {gap:16px;margin-right:4px}
+ .rp-header-main {gap:12px}
+ .rp-header-guest .rp-brand img {width:136px}
+ .rp-header-guest .rp-header-actions {gap:4px}
+}

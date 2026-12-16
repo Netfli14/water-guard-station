@@ -24,7 +24,7 @@ export default function RealWaterMap({ language, className = "", stations = wate
   const body = getWaterBody(selected.bodyId)!;
   const location = riverMapPosition(body, gps);
   const caption = body.robotId && gps
-    ? `RC-01 · ${text(language, fresh ? "GPS робота" : "Последний GPS", "Робот GPS", "Robot GPS")}`
+    ? `RC-01 · ${text(language, fresh ? "GPS робота" : "GPS последнего запуска", fresh ? "Робот GPS" : "Соңғы іске қосу GPS", fresh ? "Robot GPS" : "Last run GPS")}`
     : `${selected.name[language]} · ${text(language, "метка в русле", "арнадағы белгі", "river marker")}`;
   const googleUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${location.lat},${location.lng}`);
 

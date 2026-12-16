@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Bluetooth, CircuitBoard, Play, Square } from "lucide-react";
 import { AppLink } from "@/components/app-link";
+import { RunStatus, readingTime } from "@/components/run-status";
 import { useRobot } from "@/components/robot-provider";
 import { drawRiverBackdrop } from "@/lib/river-backdrop";
 import { drawRobotAttitude, totalTilt, type Attitude } from "@/lib/robot-attitude-view";
@@ -173,7 +174,7 @@ export function RobotTiltPage({ language }: { language: Language }) {
   const playback = useRef(0);
   const text = (ru: string, kz: string, en: string) => ({ RU: ru, KZ: kz, EN: en })[language];
   const liveAttitude = r.fresh ? r.reading?.attitude ?? null : null;
-  const attitude = demo ? settings : liveAttitude;
+  const attitude = demo ? settings : r.reading?.attitude ?? null;
   const tilt = attitude && totalTilt(attitude);
   const connected = r.connection === "connected" && r.transport === "bluetooth";
   const connecting = r.connection === "connecting";
@@ -190,9 +191,11 @@ export function RobotTiltPage({ language }: { language: Language }) {
     ? text("Демо-значения", "Демо мәндер", "Demo readings")
     : liveAttitude
       ? text("Данные поступают", "Деректер келіп жатыр", "Receiving readings")
+      : attitude
+        ? text("Последний запуск", "Соңғы іске қосу", "Last run")
       : connecting
         ? text("Подключение", "Қосылуда", "Connecting")
-        : connected
+        : r.fresh || r.connection === "connected"
           ? text("Ожидаем показания MPU6050", "MPU6050 мәндерін күту", "Waiting for MPU6050")
           : text("ESP32 не подключён", "ESP32 қосылмаған", "ESP32 disconnected");
 
@@ -282,6 +285,7 @@ export function RobotTiltPage({ language }: { language: Language }) {
         </div>
       </div>
 
+      {!demo && <RunStatus language={language} compact />}
       <div className="tilt-layout">
         <section className="tilt-visual" aria-labelledby="tilt-orientation">
           <header className="tilt-visual-head">
@@ -311,9 +315,9 @@ export function RobotTiltPage({ language }: { language: Language }) {
             <AngleNumber value={tilt} language={language} className="tilt-total-number" />
             <p>{demo
               ? text("Измени крен или тангаж на шкале", "Шкалада қисаюды не бойлық көлбеуді өзгерт", "Adjust either angle on the scale")
-              : liveAttitude && r.reading
-                ? <><span>{text("Обновлено", "Жаңартылды", "Updated")}</span>{" "}<time dateTime={new Date(r.reading.receivedAt).toISOString()}>{new Date(r.reading.receivedAt).toLocaleTimeString(locales[language])}</time></>
-                : text("Ждём показания датчика", "Датчик мәндерін күтеміз", "Waiting for sensor readings")}</p>
+              : attitude && r.reading
+                ? <><span>{text("Получено", "Қабылданды", "Received")}</span>{" "}<time dateTime={new Date(r.reading.receivedAt).toISOString()}>{readingTime(r.reading.receivedAt, language)}</time></>
+                : text("Нет показаний наклона", "Көлбеу деректері жоқ", "No tilt readings")}</p>
           </div>
           <AngleAxis
             value={attitude?.roll ?? null}

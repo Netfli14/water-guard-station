@@ -1,16 +1,16 @@
 body:has(.tilt-workspace) {
-  --tilt-accent: var(--pink);
+  --tilt-accent: var(--action);
   --tilt-accent-ink: var(--on-action);
   --tilt-hairline: color-mix(in srgb, var(--heading) 20%, var(--surface));
-  --tilt-visual-bg: #121c2f;
-  --tilt-stage-bg: #0b1223;
+  --tilt-visual-bg: var(--surface);
+  --tilt-stage-bg: var(--deep-water);
   --tilt-ease: cubic-bezier(.22, 1, .36, 1);
   color-scheme: dark;
 }
 
 .dark body:has(.tilt-workspace) {
-  --tilt-visual-bg: #0e172a;
-  --tilt-stage-bg: #080f1d;
+  --tilt-visual-bg: var(--surface);
+  --tilt-stage-bg: var(--deep-water);
 }
 
 body:has(.tilt-workspace) .rp-tabs-inner {
@@ -360,7 +360,7 @@ body:has(.tilt-workspace) .rp-nav-indicator {
 }
 
 .tilt-workspace[data-playing="true"] .tilt-total {
-  --heading: #f9eacb;
+  --heading: var(--milk);
 }
 
 .tilt-scale input {

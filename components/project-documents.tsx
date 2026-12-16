@@ -8,7 +8,7 @@ export function ProjectDocuments({language, kind}: {language: Language; kind: "p
   const [page,setPage]=useState(1), [zoom,setZoom]=useState(100);
   const title=kind==="presentation"?copy(language,"Презентация проекта","Жоба таныстырылымы","Project presentation"):copy(language,"Постер проекта","Жоба постері","Project poster");
   const filename=kind==="presentation"?"Water-Guard-Station.pdf":"WaterGuard.pdf";
-  useEffect(()=>{setPage(1);setZoom(100);},[kind]);
+  // The router keys this viewer by path, so a new document starts at page 1 and 100%.
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{if((e.target as HTMLElement).closest("input,select,textarea,button,a"))return;if(e.key==="ArrowRight")setPage(p=>Math.min(count,p+1));if(e.key==="ArrowLeft")setPage(p=>Math.max(1,p-1));};
     window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);

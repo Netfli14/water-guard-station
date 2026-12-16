@@ -26,6 +26,12 @@ export default function RasterWaterMap({ location, scenario, showDensity = false
   const drag = useRef<{ pointer: number; x: number; y: number; dx: number; dy: number } | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [view, setView] = useState({ lat, lng, zoom: initialZoom });
+  const [target, setTarget] = useState({lat, lng});
+  // Recenter only on a new GPS fix, preserving manual pan between packets.
+  if (target.lat !== lat || target.lng !== lng) {
+    setTarget({lat, lng});
+    setView({lat, lng, zoom: view.zoom});
+  }
   const [basemap, setBasemap] = useState<Basemap>("imagery");
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<{ request: string; loaded: boolean }>();
@@ -60,10 +66,6 @@ export default function RasterWaterMap({ location, scenario, showDensity = false
   }
   const sized = tiles.length > 0;
   const centreStatus = settled?.request === centreRequest ? (settled.loaded ? "ready" : "failed") : "loading";
-
-  useEffect(() => {
-    setView(current => ({ ...current, lat, lng }));
-  }, [lat, lng]);
 
   useEffect(() => {
     if (!host.current) return;

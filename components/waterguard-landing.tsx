@@ -3,6 +3,7 @@
 import { type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, RadioTower, ShieldCheck, UserRound, Users } from "lucide-react";
 import { AppLink as Link } from "@/components/app-link";
+import { RunStatus } from "@/components/run-status";
 import { PrototypeScene } from "@/components/river-motion";
 import { MotionBlock, MotionHeading, RiverPassage, SystemStory } from "@/components/waterguard-story";
 import type { Language } from "@/lib/riverpulse-i18n";
@@ -18,15 +19,14 @@ export function WaterGuardLanding({ language, footer }: { language: Language; fo
     <main className="wg-landing">
       <section className="wg-hero shell" aria-labelledby="wg-title">
         <div className="wg-hero-main">
+          <div className="wg-hero-footnote"><RadioTower size={18} aria-hidden="true" /><span>{copy(language,
+            "Астана · река Ишим", "Астана · Есіл өзені", "Astana · Ishim River")}</span></div>
           <h1 id="wg-title"><span className="wg-title-line"><span>Water Guard</span></span><span className="wg-title-line wg-hero-title-accent"><span>Station<span className="wg-title-period">.</span></span></span></h1>
           <p className="wg-hero-summary">{copy(language,
-            "Река под наблюдением.\nЕё будущее в наших руках.",
-            "Өзен бақылауда.\nОның болашағы өз қолымызда.",
-            "A closer eye on our rivers.\nA better future in our hands.")}</p>
-          <p className="wg-hero-description">{copy(language,
-            "Станция, датчики и робот для сбора плавающего мусора. Наблюдай за водой и помогай команде замечать загрязнение.",
-            "Қалқымалы қоқысты жинайтын станция, датчиктер және робот. Суды бақылап, командаға ластануды байқауға көмектес.",
-            "A station, sensors and a robot for floating litter. Follow the water and help the team spot pollution.")}</p>
+            "Робот RC-01 собирает мусор с поверхности реки. Датчики передают показатели качества воды.",
+            "RC-01 роботы өзен бетіндегі қоқысты жинайды. Датчиктер су сапасының көрсеткіштерін жібереді.",
+            "RC-01 collects floating litter from the river. Its sensors send water quality readings to the station.")}</p>
+          <RunStatus language={language} compact />
           <div className="rp-actions">
             <Link className="rp-button primary wg-start" href={destination}>
               {copy(language, session ? "Открыть платформу" : "Присоединиться", session ? "Платформаны ашу" : "Қосылу", session ? "Open platform" : "Get started")}
@@ -36,8 +36,6 @@ export function WaterGuardLanding({ language, footer }: { language: Language; fo
               {copy(language, "Я из жюри", "Мен қазылар алқасынанмын", "I'm a jury guest")}<ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
-          <div className="wg-hero-footnote"><RadioTower size={18} aria-hidden="true" /><span>{copy(language,
-            "Ишим, Астана · полевой прототип", "Есіл, Астана · далалық прототип", "Ishim, Astana · field prototype")}</span></div>
         </div>
         <PrototypeScene language={language} />
       </section>
@@ -45,7 +43,7 @@ export function WaterGuardLanding({ language, footer }: { language: Language; fo
       <RiverPassage language={language} />
       <section className="wg-mission wg-motion-mission" id="system" aria-labelledby="wg-system-title">
         <div className="shell">
-          <MotionHeading id="wg-system-title">{copy(language, "От первого сигнала\nдо чистой воды.", "Алғашқы сигналдан\nтаза суға дейін.", "From the first signal\nto a cleaner river.")}</MotionHeading>
+          <MotionHeading id="wg-system-title">{copy(language, "Как работает\nWater Guard", "Water Guard қалай\nжұмыс істейді", "How Water Guard\nworks")}</MotionHeading>
           <SystemStory language={language} />
         </div>
       </section>

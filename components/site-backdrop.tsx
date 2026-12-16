@@ -1,13 +1,21 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import type { Language } from "@/lib/riverpulse-i18n";
 import MoltenMetal from "@/components/ui/molten-metal";
 
 const MotionPreference = createContext({ paused: false, toggle: () => {} });
 const storageKey = "waterguard-background-paused";
-const colors = ["#100518", "#b6ad7d"];
+const colors = ["#06141f", "#348b9e"];
+
+const subscribeMotion = (notify: () => void) => {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+};
+function readMotion() {
+  try { return localStorage.getItem(storageKey) === "true"; } catch { return false; }
+}
 
 function RecordedMetal({ paused }: { paused: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -30,8 +38,7 @@ function RecordedMetal({ paused }: { paused: boolean }) {
     };
     function point(event: PointerEvent) {
       if (!enabled()) return;
-      glow!.style.left = event.clientX + "px";
-      glow!.style.top = event.clientY + "px";
+      glow!.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`;
     }
     function flash(event: PointerEvent) {
       if (!enabled() || event.button !== 0 ||
@@ -64,20 +71,19 @@ function RecordedMetal({ paused }: { paused: boolean }) {
 export function SiteBackdrop({ children }: { children: ReactNode }) {
   const [recorded, setRecorded] = useState(false);
   const useRecording = useCallback(() => setRecorded(true), []);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    try { setPaused(localStorage.getItem(storageKey) === "true"); } catch {}
-  }, []);
+  const stored = useSyncExternalStore(subscribeMotion, readMotion, () => false);
+  const [local, setLocal] = useState<boolean>();
+  const paused = local ?? stored;
   function toggle() {
     const next = !paused;
-    setPaused(next);
+    setLocal(next);
     try { localStorage.setItem(storageKey, String(next)); } catch {}
   }
   return (
     <MotionPreference.Provider value={{ paused, toggle }}>
       <div className="wg-metal" data-paused={paused} aria-hidden="true">
-        {recorded ? <RecordedMetal paused={paused} /> : <MoltenMetal onUnavailable={useRecording} colors={colors} coreColor="#FFFFFF" speed={0.35} scale={4}
-          detail={3} glow={1.6} thickness={1} haze={0.89} intro={false}
+        {recorded ? <RecordedMetal paused={paused} /> : <MoltenMetal onUnavailable={useRecording} colors={colors} coreColor="#BDEDEB" speed={0.23} scale={4}
+          detail={3} glow={1.15} thickness={1} haze={0.89} intro={false}
           mouseInteraction flareOnClick paused={paused} dpr={0.85} />}
       </div>
       {children}

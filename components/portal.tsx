@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Check, FileText, LogOut, RefreshCw, ShieldCheck, UserRound, Users } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { AppLink as Link } from "@/components/app-link";
@@ -30,11 +30,21 @@ export function LogoutButton({language}: {language: Language}) {
   return <button className="rp-icon-button" aria-label={copy(language,"Выйти","Шығу","Sign out")} onClick={async () => {await fetch("/api/portal/session", {method: "DELETE"}); window.location.assign("/");}}><LogOut size={17}/></button>;
 }
 export function RoleLogin({language, register}: {language: Language; register: boolean}) {
-  const [role, setRole] = useState<PortalRole>("user"), [email, setEmail] = useState(""), [password, setPassword] = useState(""), [code, setCode] = useState("");
+  const [selectedRole, setRole] = useState<PortalRole | null>(null), [email, setEmail] = useState(""), [password, setPassword] = useState(""), [code, setCode] = useState("");
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const reduce = useReducedMotion();
   const autoEntered = useRef(false);
-  useEffect(() => {const requested = new URLSearchParams(window.location.search).get("role");if(requested === "admin" || requested === "jury" || requested === "user") setRole(requested); if(requested === "jury" && !autoEntered.current){autoEntered.current=true;void enter("jury");}}, []);
+  const {loading} = usePortal();
+  // Wait for the shared bootstrap before reading the query, also on direct entry.
+  const requested = loading || typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("role");
+  const role = selectedRole ?? (requested === "admin" || requested === "jury" ? requested : "user");
+  const enterJury = useEffectEvent(() => { void enter("jury"); });
+  useEffect(() => {
+    if (requested === "jury" && !selectedRole && !autoEntered.current) {
+      autoEntered.current = true;
+      enterJury();
+    }
+  }, [requested, selectedRole]);
   async function enter(chosen: PortalRole) {
     setBusy(true); setError("");
     try {
@@ -65,8 +75,13 @@ export function ReportBoard({language, compact = false}: {language: Language; co
   const {session} = usePortal();
   const [rows,setRows] = useState<WaterReport[]>([]), [loading,setLoading] = useState(true), [busy,setBusy] = useState(false), [error,setError] = useState(""), [success,setSuccess] = useState(""), [filter,setFilter] = useState("all");
   const admin = session?.role === "admin", user = session?.role === "user";
-  async function load() { const response = await fetch("/api/portal/reports", {cache:"no-store"}); if (!response.ok) throw new Error("unavailable"); setRows((await response.json() as {reports:WaterReport[]}).reports); }
-  useEffect(() => {load().catch(()=>setError(copy(language,"Не удалось загрузить обращения. Обнови страницу.","Өтініштер жүктелмеді. Бетті жаңартыңыз.","Could not load reports. Refresh the page."))).finally(()=>setLoading(false));}, [language]);
+  async function fetchReports() {
+    const response = await fetch("/api/portal/reports", {cache:"no-store"});
+    if (!response.ok) throw new Error("unavailable");
+    return (await response.json() as {reports:WaterReport[]}).reports;
+  }
+  async function load() { setRows(await fetchReports()); }
+  useEffect(() => {fetchReports().then(setRows).catch(()=>setError(copy(language,"Не удалось загрузить обращения. Обнови страницу.","Өтініштер жүктелмеді. Бетті жаңартыңыз.","Could not load reports. Refresh the page."))).finally(()=>setLoading(false));}, [language]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");setSuccess("");
     const form=event.currentTarget, data=new FormData(form);

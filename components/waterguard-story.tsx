@@ -2,10 +2,10 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import {
-  AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform,
+  AnimatePresence, motion, useInView, useMotionValueEvent, useScroll, useTransform,
 } from "framer-motion";
 import { ArrowDown, ArrowRight, Camera, Check, Gauge, MessagesSquare, RadioTower, Trash2 } from "lucide-react";
-import { riverEase, useDesktopMotion } from "@/components/river-motion";
+import { riverEase, useDesktopMotion, useRiverReducedMotion } from "@/components/river-motion";
 import { copy } from "@/components/portal";
 import type { Language } from "@/lib/riverpulse-i18n";
 
@@ -13,7 +13,7 @@ import type { Language } from "@/lib/riverpulse-i18n";
 export function RiverPassage({ language }: { language: Language }) {
   const ref = useRef<HTMLDivElement>(null);
   const desktop = useDesktopMotion();
-  const reduce = useReducedMotion();
+  const reduce = useRiverReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const x = useTransform(scrollYProgress, [0, 1], [42, -42]);
   const line = useTransform(scrollYProgress, [0, .8], [0, 1]);
@@ -31,21 +31,21 @@ export function RiverPassage({ language }: { language: Language }) {
 export function MotionHeading({ children, id, className = "" }: { children: string; id: string; className?: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const visible = useInView(ref, { once: true, amount: .3 });
-  const reduce = useReducedMotion();
+  const reduce = useRiverReducedMotion();
   return <h2 ref={ref} id={id} className={`wg-motion-heading ${className}`} aria-label={children.replace(/\n/g, " ")}>
     {children.split("\n").map((line, i) => <span className="wg-heading-mask" key={line}>
-      <motion.span aria-hidden="true" initial={reduce ? false : { y: "105%", rotate: 2 }} animate={visible || reduce ? { y: "0%", rotate: 0 } : { y: "105%", rotate: 2 }} transition={{ duration: reduce ? 0 : .7, delay: reduce ? 0 : i * .09, ease: riverEase }}>{line}</motion.span>
+      <motion.span aria-hidden="true" initial={reduce ? false : { y: "48%", rotate: 0 }} animate={visible || reduce ? { y: "0%", rotate: 0 } : { y: "48%", rotate: 0 }} transition={{ duration: reduce ? 0 : .48, delay: reduce ? 0 : i * .06, ease: riverEase }}>{line}</motion.span>
     </span>)}
   </h2>;
 }
 
 export function MotionBlock({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const reduce = useReducedMotion();
-  return <motion.div className={className} initial={reduce ? false : { y: 32 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: reduce ? 0 : .65, delay: reduce ? 0 : delay, ease: riverEase }}>{children}</motion.div>;
+  const reduce = useRiverReducedMotion();
+  return <motion.div className={className} initial={reduce ? false : { y: 14 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: reduce ? 0 : .4, delay: reduce ? 0 : delay, ease: riverEase }}>{children}</motion.div>;
 }
 
 function SignalDrawing({ active, reduce }: { active: number; reduce: boolean }) {
-  const duration = reduce ? 0 : 1.1;
+  const duration = reduce ? 0 : .72;
   return <svg className="wg-signal-drawing" viewBox="0 0 480 150" fill="none" aria-hidden="true">
     <path className="wg-signal-baseline" d="M18 75H462" />
     {active === 0 && <>
@@ -72,10 +72,13 @@ function SignalDrawing({ active, reduce }: { active: number; reduce: boolean }) 
 function StoryVisual({ active, language }: { active: number; language: Language }) {
   const ref = useRef<HTMLDivElement>(null);
   const ready = useInView(ref, { once: true, amount: .2 });
-  const reduce = !!useReducedMotion();
-  const alt = active === 1
-    ? copy(language, "Прототип станции Water Guard с солнечной панелью", "Күн панелі бар Water Guard станциясының прототипі", "Water Guard station prototype with its solar panel")
-    : copy(language, "Прототип робота RiverCleaner RC-01", "RiverCleaner RC-01 робот прототипі", "RiverCleaner RC-01 robot prototype");
+  const reduce = !!useRiverReducedMotion();
+  const [file, alt] = [
+    ["deck",copy(language,"Камера на корпусе RC-01","RC-01 корпусындағы камера","Camera on the RC-01 hull")],
+    ["sensors",copy(language,"Датчики на поплавке","Қалтқыдағы датчиктер","Sensors on the float")],
+    ["bow",copy(language,"RC-01 спереди","RC-01 алдынан","RC-01 from the front")],
+    ["controller",copy(language,"Плата управления с ESP32","ESP32 басқару тақтасы","ESP32 control board")],
+  ][active];
   const labels = [
     copy(language, "Камера замечает мусор", "Камера қоқысты байқайды", "Camera spots floating litter"),
     copy(language, "Датчики измеряют воду", "Датчиктер суды өлшейді", "Sensors measure the water"),
@@ -83,15 +86,12 @@ function StoryVisual({ active, language }: { active: number; language: Language 
     copy(language, "Наблюдения становятся действием", "Бақылау әрекетке айналады", "Observations lead to action"),
   ];
   return <div ref={ref} className="wg-story-visual" data-phase={active}>
-    <div className="wg-story-river" aria-hidden="true"><img src="/assets/ishim-field-test.jpg" width={520} height={368} loading="lazy" alt="" /></div>
-    <div className="wg-story-photo-caption">{copy(language, "Ишим, Астана", "Есіл, Астана", "Ishim, Astana")}</div>
-    <AnimatePresence initial={false} mode="sync">
-      <motion.div key={active === 1 ? "station" : "robot"} className={`wg-story-hardware ${active === 1 ? "is-station" : "is-robot"}`}
-        initial={reduce ? false : { opacity: 0, y: 36, rotate: -5, scale: .94 }}
-        animate={{ opacity: 1, y: 0, rotate: active === 2 ? -4 : 0, scale: 1 }}
-        exit={{ opacity: 0, y: reduce ? 0 : -18, transition: { duration: reduce ? 0 : .2 } }}
-        transition={{ duration: reduce ? 0 : .65, ease: riverEase }}>
-        <img src={active === 1 ? "/assets/station-prototype.webp" : "/assets/rivercleaner-prototype.webp"} width={active === 1 ? 780 : 960} height={active === 1 ? 855 : 720} loading="lazy" alt={alt} />
+    <AnimatePresence initial={false}>
+      <motion.div key={file} className="wg-story-photo"
+        initial={reduce ? false : {opacity:0,y:12}} animate={{opacity:1,y:0}}
+        exit={{opacity:0,y:reduce?0:-8,transition:{duration:reduce?0:.15}}}
+        transition={{duration:reduce?0:.38,ease:riverEase}}>
+        <img src={`/assets/field/${file}.webp`} loading="lazy" alt={alt} />
       </motion.div>
     </AnimatePresence>
     <div className="wg-story-signal">
@@ -112,7 +112,7 @@ export function SystemStory({ language }: { language: Language }) {
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const desktop = useDesktopMotion();
-  const reduce = useReducedMotion();
+  const reduce = useRiverReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start center", "end center"] });
   const progress = useTransform(scrollYProgress, [0, 1], [0, 1]);
   useMotionValueEvent(scrollYProgress, "change", value => {

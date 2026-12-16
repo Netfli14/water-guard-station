@@ -95,7 +95,7 @@ const messages: Record<string, Record<Language, string>> = {
   "analytics.online": {RU:"Работают",KZ:"Жұмыс істейді",EN:"Online"},
   "analytics.alerts": {RU:"Предупреждения",KZ:"Ескертулер",EN:"Alerts"},
   "analytics.response": {RU:"Среднее время реакции",KZ:"Орташа әрекет ету уақыты",EN:"Average response time"},
-  "analytics.collected": {RU:"Собрано за месяц",KZ:"Ай ішінде жиналды",EN:"Collected this month"},
+  "analytics.collected": {RU:"Собрано мусора",KZ:"Жиналған қоқыс",EN:"Waste collected"},
   "analytics.operations": {RU:"Завершённые операции",KZ:"Аяқталған операциялар",EN:"Completed operations"},
   "analytics.events": {RU:"События и качество данных",KZ:"Оқиғалар және деректер сапасы",EN:"Events and data quality"},
   "reports.title": {RU:"Сообщить о загрязнении",KZ:"Ластану туралы хабарлау",EN:"Report pollution"},

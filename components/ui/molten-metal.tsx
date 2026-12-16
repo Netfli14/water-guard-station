@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 // Adapted from React Bits. See vendor/react-bits-LICENSE.md.
 
 export interface MoltenMetalProps {
@@ -330,7 +330,7 @@ export default function MoltenMetal({
     dpr: Math.max(0.5, dpr)
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  useLayoutEffect(() => { settingsRef.current = settings; });
 
   useEffect(() => {
     const container = containerRef.current;

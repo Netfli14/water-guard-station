@@ -1,12 +1,12 @@
 "use client";
 
-import {useRef,useState,useSyncExternalStore,type ReactNode,type PointerEvent,type KeyboardEvent} from "react";
-import {motion,useMotionValue,useReducedMotion,useScroll,useSpring,useTransform} from "framer-motion";
-import {Camera,Gauge,MessagesSquare,RotateCcw,Trash2} from "lucide-react";
+import {useRef,useState,useSyncExternalStore,type ReactNode,type PointerEvent,type TouchEvent,type KeyboardEvent} from "react";
+import {AnimatePresence,motion,useMotionValue,useScroll,useSpring,useTransform} from "framer-motion";
+import {ArrowLeft,ArrowRight,Maximize2,X,Camera,Gauge,MessagesSquare,RotateCcw,Trash2} from "lucide-react";
 import type {Language} from "@/lib/riverpulse-i18n";
 import {copy} from "@/components/portal";
 
-export const riverEase = [.16,1,.3,1] as const;
+export const riverEase = [.2,0,0,1] as const;
 
 const desktopQuery="(min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 function subscribeDesktop(notify:()=>void) {
@@ -15,55 +15,125 @@ function subscribeDesktop(notify:()=>void) {
   return ()=>query.removeEventListener("change",notify);
 }
 const readDesktop=()=>window.matchMedia(desktopQuery).matches;
-const serverDesktop=()=>false;
+const serverPreference=()=>false;
 export function useDesktopMotion() {
-  return useSyncExternalStore(subscribeDesktop,readDesktop,serverDesktop);
+  return useSyncExternalStore(subscribeDesktop,readDesktop,serverPreference);
 }
 
+const reducedQuery = "(prefers-reduced-motion: reduce)";
+function subscribeReduced(notify: () => void) {
+  const media = window.matchMedia(reducedQuery);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+const readReduced = () => window.matchMedia(reducedQuery).matches;
+export function useRiverReducedMotion() {
+  return useSyncExternalStore(subscribeReduced, readReduced, serverPreference);
+}
+
+const photos = [
+  ["rc-01", "RiverCleaner RC-01", "RiverCleaner RC-01", "RiverCleaner RC-01"],
+  ["bow", "Вид спереди", "Алдыңғы көрініс", "Front view"],
+  ["sensors", "Бортовые датчики", "Борттағы датчиктер", "Onboard sensors"],
+  ["deck", "Камера и корпус", "Камера мен корпус", "Camera and hull"],
+  ["camera", "Дальномер", "Қашықтық датчигі", "Range sensor"],
+  ["float", "Поплавок RC-01", "RC-01 қалтқысы", "RC-01 float"],
+  ["module", "Корпус станции", "Станция қорабы", "Station housing"],
+  ["station", "Станция изнутри", "Станцияның ішкі көрінісі", "Inside the station"],
+  ["controller", "Плата управления", "Басқару тақтасы", "Control board"],
+] as const;
+
+const number = (value: number) => String(value).padStart(2,"0");
+
 export function PrototypeScene({language}:{language:Language}) {
-  const reduce=useReducedMotion();
-  const desktop=useDesktopMotion();
-  const ref=useRef<HTMLElement>(null);
-  const [iteration,setIteration]=useState(0);
-  const x=useMotionValue(0),y=useMotionValue(0);
-  const rotateX=useSpring(x,{stiffness:180,damping:28});
-  const rotateY=useSpring(y,{stiffness:180,damping:28});
-  const {scrollYProgress}=useScroll({target:ref,offset:["start start","end start"]});
-  const foregroundY=useTransform(scrollYProgress,[0,1],[0,92]);
-  const foregroundRotate=useTransform(scrollYProgress,[0,1],[0,-7]);
-  const backgroundY=useTransform(scrollYProgress,[0,1],[0,-54]);
-  const waterScale=useTransform(scrollYProgress,[0,1],[1,1.22]);
-  const move=(event:PointerEvent<HTMLElement>)=>{
-    if(!desktop||event.pointerType!=="mouse")return;
-    const rect=event.currentTarget.getBoundingClientRect();
-    x.set(-(event.clientY-rect.top-rect.height/2)/rect.height*5);
-    y.set((event.clientX-rect.left-rect.width/2)/rect.width*5);
+  const reduced = useRiverReducedMotion();
+  const desktop = useDesktopMotion();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const touch = useRef<[number,number] | null>(null);
+  const [index,setIndex] = useState(0);
+  const [replay,setReplay] = useState(0);
+  const [photo,ru,kz,en] = photos[index];
+  const caption = copy(language,ru,kz,en);
+  const label = copy(language,"Фотографии оборудования","Жабдық фотосуреттері","Equipment photos");
+  const expand = copy(language,"Увеличить фото","Фотоны үлкейту","Enlarge photo");
+  const close = copy(language,"Закрыть фото","Фотоны жабу","Close photo");
+  const cutout = ["rc-01","bow","deck"].includes(photo);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const offsetX = useSpring(x,{stiffness:135,damping:23});
+  const offsetY = useSpring(y,{stiffness:135,damping:23});
+  function move(event: PointerEvent<HTMLDivElement>){
+    if (!desktop || event.pointerType!=="mouse")return;
+    const frame=event.currentTarget.getBoundingClientRect();
+    x.set(((event.clientX-frame.left)/frame.width-.5)*22);
+    y.set(((event.clientY-frame.top)/frame.height-.5)*16);
+  }
+  function reset(){ x.set(0); y.set(0); }
+  function change(direction:number){
+    setIndex(previous=>(previous+direction+photos.length)%photos.length);
+  }
+  function keys(event: KeyboardEvent<HTMLElement>){
+    if (event.key==="ArrowLeft"||event.key==="ArrowRight"){
+      event.preventDefault();
+      change(event.key==="ArrowLeft"?-1:1);
+    }
+  }
+  const swipe = {
+    onTouchStart(event:TouchEvent) {
+      const point=event.touches[0];
+      touch.current=event.touches.length===1?[point.clientX,point.clientY]:null;
+    },
+    onTouchEnd(event:TouchEvent){
+      const start=touch.current;
+      touch.current=null;
+      if(!start)return;
+      const point=event.changedTouches[0];
+      const dx=point.clientX-start[0];
+      if(Math.abs(dx)>45 && Math.abs(dx)>1.5*Math.abs(point.clientY-start[1])) change(dx>0?-1:1);
+    },
+    onTouchCancel(){touch.current=null},
   };
-  const reset=()=>{x.set(0);y.set(0)};
-  return <figure ref={ref} className="wg-prototype-scene" onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset}>
-    <div className="wg-prototype-backdrop" aria-hidden="true">
-      <motion.svg viewBox="0 0 600 620" preserveAspectRatio="xMidYMid slice" style={{y:desktop?backgroundY:0}}>
-        {Array.from({length:9},(_,i)=><path key={i} d={`M ${-190+i*26} 720 C ${530+i*14} 615,${-160+i*19} 338,${370+i*23} 215 S ${410+i*22} 30,${740+i*26} -90`} />)}
-        <g key={iteration} className="wg-current-traces">
-          {[0,1].map(i=><path key={i} d={`M ${-112+i*76} 720 C ${572+i*28} 615,${-103+i*38} 338,${439+i*40} 215 S ${476+i*44} 30,${818+i*52} -90`} />)}
+  const controls = <div className="wg-frame-controls">
+    <button type="button" aria-label={copy(language,"Предыдущее фото","Алдыңғы фото","Previous photo")} onClick={()=>change(-1)}><ArrowLeft size={20}/></button>
+    <button type="button" aria-label={copy(language,"Следующее фото","Келесі фото","Next photo")} onClick={()=>change(1)}><ArrowRight size={20}/></button>
+  </div>;
+  const info = <div className="wg-frame-info" aria-live="polite" aria-atomic="true">
+    <span>{number(index+1)} <span>/ {number(photos.length)}</span></span>
+    <b key={photo}>{caption}</b>
+  </div>;
+  const frame = <AnimatePresence initial={false}>
+    <motion.img key={photo} src={`/assets/field/${photo}.webp`} alt={caption}
+      fetchPriority={index===0?"high":"auto"} draggable={false}
+      initial={reduced?false:{opacity:0,y:12}} animate={{opacity:1,y:0}}
+      exit={{opacity:0,y:reduced?0:-8,transition:{duration:reduced?0:.16}}}
+      transition={{duration:reduced?0:.38,ease:riverEase}} data-cutout={cutout} />
+  </AnimatePresence>;
+
+  return <figure className="wg-gallery" aria-label={label} onKeyDown={keys}>
+    <div className="wg-stage" onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset} {...swipe}>
+      <motion.svg className="wg-isolines" aria-hidden="true" viewBox="0 0 700 550" preserveAspectRatio="xMidYMid slice"
+        style={{x:desktop?offsetX:0,y:desktop?offsetY:0}}>
+        <g key={replay}>
+          {Array.from({length:18},(_,i)=><path key={i} d={`M${-105+i*17} 600 C ${32+i*19} 307 ${-110+i*21} ${198+i*9} ${251+i*12} ${160+i*11} S ${420+i*20} ${48+i*8} ${622+i*19} -82`} />)}
+          {[3,10].map(i=><path className="wg-trace" key={i} pathLength={1} d={`M${-105+i*17} 600 C ${32+i*19} 307 ${-110+i*21} ${198+i*9} ${251+i*12} ${160+i*11} S ${420+i*20} ${48+i*8} ${622+i*19} -82`} />)}
         </g>
       </motion.svg>
-      <motion.span className="wg-water-surface" style={{scale:desktop?waterScale:1}}>
-        <svg viewBox="0 0 500 180" preserveAspectRatio="none">
-          {[0,1,2,3].map(i=><ellipse key={i} cx="250" cy="90" rx={100+i*44} ry={28+i*14} />)}
-        </svg>
-      </motion.span>
+      <button className="wg-enlarge" type="button" onClick={()=>dialog.current?.showModal()} aria-label={expand+" · "+caption}>
+        <span className="wg-frame" key={replay}>{frame}</span>
+        <Maximize2 aria-hidden="true" size={18} />
+      </button>
+      {!reduced && <button type="button" className="wg-replay" onClick={()=>{reset();setReplay(v=>v+1)}}
+        aria-label={copy(language,"Повторить анимацию робота","Робот анимациясын қайталау","Replay the robot animation")}><RotateCcw size={17} /></button>}
     </div>
-    <motion.div className="wg-prototype-object" style={{rotateX:desktop?rotateX:0,rotateY:desktop?rotateY:0,y:desktop?foregroundY:0}}>
-      <motion.div style={{rotate:desktop?foregroundRotate:0}} className="wg-prototype-scroll-pose"><div key={iteration} className="wg-prototype-arrival">
-      <img className="wg-prototype-robot" src="/assets/rivercleaner-prototype.webp" width={960} height={720} fetchPriority="high" alt={copy(language,"Реальный прототип RiverCleaner RC-01 с транспортёром для сбора мусора","Қоқыс жинайтын конвейері бар RiverCleaner RC-01 нақты прототипі","The RiverCleaner RC-01 prototype with its litter collection conveyor")}/>
-      </div></motion.div>
-    </motion.div>
-    {!reduce&&<button className="wg-scene-replay" type="button" onClick={()=>{reset();setIteration(i=>i+1)}} aria-label={copy(language,"Повторить анимацию робота","Робот анимациясын қайталау","Replay the robot animation")} title={copy(language,"Повторить анимацию","Анимацияны қайталау","Replay animation")}><RotateCcw size={17} aria-hidden="true"/></button>}
-    <figcaption className="wg-prototype-caption">
-      <span><b>RiverCleaner</b><span>RC-01</span></span>
-      <p>{copy(language,"Разработано и испытано командой","Команда әзірлеп, сынаған","Built and field-tested by the team")}</p>
+    <figcaption>
+      <div className="wg-photo-progress" aria-hidden="true"><span style={{transform:`translateX(${100*index}%)`,width:`${100/photos.length}%`}} /></div>
+      {info}{controls}
     </figcaption>
+    <dialog ref={dialog} className="wg-lightbox" aria-label={label}>
+      <button className="wg-close" type="button" aria-label={close} onClick={()=>dialog.current?.close()}><X size={22}/></button>
+      <div className="wg-zoomed" {...swipe}>{frame}</div>
+      <div className="wg-zoom-rail">{info}{controls}</div>
+    </dialog>
   </figure>;
 }
 
@@ -79,7 +149,7 @@ export function FieldPhotos({language}:{language:Language}) {
       <figcaption>{copy(language,"Ишим · Астана","Есіл · Астана","Ishim · Astana")}</figcaption>
     </motion.figure>
     <motion.figure className="wg-station-photo" style={{y:desktop?stationY:0,rotate:5}}>
-      <img src="/assets/station-prototype.webp" width={780} height={855} loading="lazy" alt={copy(language,"Прототип станции Water Guard с солнечной панелью и ESP32","Күн панелі мен ESP32 бар Water Guard станциясының прототипі","The Water Guard station prototype with its solar panel and ESP32")}/>
+      <img src="/assets/field/station.webp" width={720} height={919} loading="lazy" alt={copy(language,"Прототип станции Water Guard с ESP32","ESP32 бар Water Guard станциясының прототипі","The Water Guard station prototype with its ESP32")}/>
       <figcaption>{copy(language,"Станция Water Guard","Water Guard станциясы","Water Guard station")}</figcaption>
     </motion.figure>
   </div>;
@@ -87,7 +157,7 @@ export function FieldPhotos({language}:{language:Language}) {
 
 export function SystemFlow({language}:{language:Language}) {
   const [active,setActive]=useState(0);
-  const reduce=useReducedMotion();
+  const reduce=useRiverReducedMotion();
   const buttons=useRef<(HTMLButtonElement|null)[]>([]);
   const icons=[Camera,Gauge,Trash2,MessagesSquare];
   const labels=[copy(language,"Наблюдение","Бақылау","Observe"),copy(language,"Измерение","Өлшеу","Measure"),copy(language,"Сбор мусора","Қоқыс жинау","Collect"),copy(language,"Действие","Әрекет","Act")];
@@ -124,12 +194,12 @@ export function SystemFlow({language}:{language:Language}) {
 
 // Motion patterns adapted from AThevon/genjutsu: motion-principles and framer-motion.
 export function Reveal({children,className="",delay=0}:{children:ReactNode;className?:string;delay?:number}) {
-  const reduce=useReducedMotion();
+  const reduce=useRiverReducedMotion();
   return <motion.div className={className} initial={reduce?false:{opacity:0,y:22}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:reduce?0:.48,delay:reduce?0:delay,ease:[.2,0,0,1]}}>{children}</motion.div>;
 }
 
 export function RiverScene({label,replayLabel}:{label:string;replayLabel:string}) {
-  const reduce=useReducedMotion();
+  const reduce=useRiverReducedMotion();
   const ref=useRef<HTMLDivElement>(null);
   const [iteration,setIteration]=useState(0);
   const {scrollYProgress}=useScroll({target:ref,offset:["start start","end start"]});

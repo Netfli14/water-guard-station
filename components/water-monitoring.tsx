@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowUpRight, Download, FlaskConical, Layers, Map, MapPin, Radio, Search } from "lucide-react";
+import { ArrowUpRight, Download, FlaskConical, Layers, Map, MapPin, Search } from "lucide-react";
 import { AppLink as Link } from "@/components/app-link";
 import WasteDensityMap from "@/components/waste-density-map";
 import RealWaterMap, { waterStations } from "@/components/real-water-map";
 import { riverMapPosition } from "@/lib/river-reaches";
+import { usePortal } from "@/components/portal";
+import { RunStatus } from "@/components/run-status";
 import { useRobot } from "@/components/robot-provider";
 import { exampleWeekCSV, exampleWeeks, getWaterBody, waterBodies, waterMetrics, type WaterBody, type WaterBodyId, type WaterMetricKey } from "@/lib/water-bodies";
 import type { Language } from "@/lib/riverpulse-i18n";
@@ -52,21 +54,59 @@ export function WeeklyExample({ language, body }: { language: Language; body: Wa
 
 function LiveReadings({ language, body }: { language: Language; body: WaterBody }) {
   const robot = useRobot();
+  const { session } = usePortal();
   const reading = body.robotId ? robot.reading : null;
-  return <section className="rp-card rp-panel wg-live-readings"><div className="wg-chart-heading"><div><span className="rp-kicker"><Radio size={14} />{text(language, "ПОКАЗАНИЯ ОБОРУДОВАНИЯ", "ЖАБДЫҚ КӨРСЕТКІШТЕРІ", "HARDWARE READINGS")}</span><h2>{body.robotId ? "ESP32 · RC-01" : text(language, "Датчик ещё не подключён", "Датчик әлі қосылмаған", "No sensor connected yet")}</h2></div>{body.robotId && <Link href="/robots/rc-01" className="rp-text-link">{text(language, "Робот", "Робот", "Robot")}<ArrowUpRight size={16} /></Link>}</div><p>{reading ? `${reading.source.toUpperCase()} · ${new Date(reading.receivedAt).toLocaleString(locale(language))} · ${text(language, robot.fresh ? "данные поступают" : "последние полученные данные", robot.fresh ? "деректер келуде" : "соңғы алынған деректер", robot.fresh ? "receiving data" : "last received readings")}` : text(language, body.robotId ? "Ожидаем пакет ESP32 с Ишима. Реальные данные появятся здесь отдельно от примера выше." : "К Сарыколю пока не привязан робот. Координаты точки указаны командой; реальные измерения ещё не загружены.", body.robotId ? "Есілден ESP32 пакетін күтеміз. Нақты деректер жоғарыдағы мысалдан бөлек осында пайда болады." : "Сарыкөлге робот әлі бекітілмеген. Нүкте координаталарын команда берді; нақты өлшемдер әлі жүктелмеген.", body.robotId ? "Waiting for an ESP32 packet from Ishim. Real readings will appear here, separately from the example above." : "No robot is assigned to Sarykol yet. The team supplied the coordinates; real measurements have not been uploaded.")}</p>{body.robotId && <div className="wg-live-grid">{waterMetrics.map(metric => <div key={metric.key}><span>{metric.label[language]}</span><b>{typeof reading?.[metric.key] === "number" ? `${reading[metric.key]} ${metric.unit}` : "—"}</b></div>)}</div>}</section>;
+  return <section className="rp-card rp-panel wg-live-readings">
+    <div className="wg-chart-heading">
+      <h2>{body.robotId ? text(language, "Показания RC-01", "RC-01 көрсеткіштері", "RC-01 readings")
+        : text(language, "Станция не подключена", "Станция қосылмаған", "No station connected")}</h2>
+      {body.robotId && session?.role !== "user" && <Link href="/robots/rc-01" className="rp-text-link">{text(language, "Робот", "Робот", "Robot")}<ArrowUpRight size={16} /></Link>}
+    </div>
+    {body.robotId ? <div className="wg-live-grid">{waterMetrics.map(metric =>
+      <div key={metric.key}><span>{metric.label[language]}</span>
+        <b>{typeof reading?.[metric.key] === "number" ? `${reading[metric.key]} ${metric.unit}` : "—"}</b>
+      </div>)}</div> : <p>{text(language,
+        "К Сарыколю пока не привязан робот. На карте отмечен участок реки, который выбрала команда.",
+        "Сарыкөлге робот әлі бекітілмеген. Картада команда таңдаған өзен учаскесі белгіленген.",
+        "No robot is assigned to Sarykol. The map shows the river reach selected by the team.")}</p>}
+  </section>;
+}
+
+function ExampleSection({ language, body }: {language: Language; body?: WaterBody}) {
+  const [id, setId] = useState<WaterBodyId>("esil");
+  const [shown, setShown] = useState(false);
+  return <details className="wg-example" onToggle={event => setShown(event.currentTarget.open)}>
+    <summary>{text(language, "Демонстрация · пример данных за неделю", "Демо · бір апталық деректер мысалы", "Demo · sample week of readings")}</summary>
+    {shown && <>
+      {!body && <label className="wg-river-select">{text(language, "Река для примера", "Мысал өзен", "Sample river")}
+        <select value={id} onChange={event => setId(event.target.value as WaterBodyId)}>{waterBodies.map(item =>
+          <option key={item.id} value={item.id}>{item.name[language]}</option>)}</select>
+      </label>}
+      <WeeklyExample language={language} body={body || getWaterBody(id)!}/>
+    </>}
+  </details>;
 }
 
 export function WaterBodyPage({ language, id }: { language: Language; id: string }) {
   const body = getWaterBody(id);
   if (!body) return null;
   const stations = waterStations.filter(station => station.bodyId === body.id);
-  return <main className="rp-content wg-water-page"><div className="rp-page-title"><div><span className="rp-kicker">WATER GUARD / {body.id.toUpperCase()}</span><h1>{body.name[language]}</h1><p>{body.location[language]} · {body.coordinates.lat.toFixed(6)}, {body.coordinates.lng.toFixed(6)}</p></div></div><RiverLinks language={language} selected={body.id} /><WeeklyExample language={language} body={body} /><div className="rp-water-bottom"><RealWaterMap language={language} stations={stations} /><LiveReadings language={language} body={body} /></div></main>;
+  return <main className="rp-content wg-water-page">
+    <div className="rp-page-title"><div><h1>{body.name[language]}</h1>
+      <p>{body.location[language]} · {body.coordinates.lat.toFixed(6)}, {body.coordinates.lng.toFixed(6)}</p>
+    </div></div>
+    <RiverLinks language={language} selected={body.id} />
+    {body.robotId && <RunStatus language={language} />}
+    <div className="rp-water-bottom">
+      <LiveReadings language={language} body={body} />
+      <RealWaterMap language={language} stations={stations} />
+    </div>
+    <ExampleSection language={language} body={body} />
+  </main>;
 }
 
 export function WeeklyAnalytics({ language }: { language: Language }) {
-  const [id, setId] = useState<WaterBodyId>("esil");
-  const body = getWaterBody(id)!;
-  return <div className="wg-weekly-analytics"><label className="wg-river-select">{text(language, "Река для недельного примера", "Апталық мысалға арналған өзен", "River for the weekly example")}<select value={id} onChange={event => setId(event.target.value as WaterBodyId)}>{waterBodies.map(item => <option key={item.id} value={item.id}>{item.name[language]}</option>)}</select></label><WeeklyExample language={language} body={body} /></div>;
+  return <ExampleSection language={language} />;
 }
 
 export function RiverMapPage({ language }: { language: Language }) {
@@ -84,12 +124,13 @@ export function RiverMapPage({ language }: { language: Language }) {
   const position = body ? riverMapPosition(body, gps) : null;
   return <main className="rp-map-page wg-density-page">
     <div className="rp-map-toolbar">
-      <div><h1>{text(language, "Две реки. Одна платформа.", "Екі өзен. Бір платформа.", "Two rivers. One platform.")}</h1><p>{text(language, "Сарыколь и Ишим · карта воды и плотности мусора", "Сарыкөл және Есіл · су және қоқыс тығыздығы картасы", "Sarykol and Ishim · water and waste density maps")}</p></div>
+      <div><h1>{text(language, "Карта рек", "Өзендер картасы", "River map")}</h1><p>{text(language, "Сарыколь и Ишим · карта воды и плотности мусора", "Сарыкөл және Есіл · су және қоқыс тығыздығы картасы", "Sarykol and Ishim · water and waste density maps")}</p></div>
       <div className="wg-map-mode" role="group" aria-label={text(language, "Режим карты", "Карта режимі", "Map mode")}>
         <button type="button" aria-pressed={layer === "density"} onClick={() => setLayer("density")}><Layers size={17} aria-hidden="true" />{text(language, "Плотность мусора", "Қоқыс тығыздығы", "Waste density")}</button>
         <button type="button" aria-pressed={layer === "map"} onClick={() => setLayer("map")}><Map size={17} aria-hidden="true" />{text(language, "Обычная карта", "Қалыпты карта", "Standard map")}</button>
       </div>
     </div>
+    <RunStatus language={language} compact river={waterBodies.find(item => item.robotId === "rc-01")?.name[language]} />
     <div className="rp-map-layout">
       <aside className="rp-card rp-map-filters wg-river-filters">
         <label className="rp-search"><Search size={17} aria-hidden="true" /><input aria-label={text(language, "Найти реку", "Өзенді табу", "Find a river")} placeholder={text(language, "Ишим / Сарыколь", "Есіл / Сарыкөл", "Ishim / Sarykol")} value={query} onChange={event => setQuery(event.target.value)} /></label>
@@ -103,7 +144,7 @@ export function RiverMapPage({ language }: { language: Language }) {
         <h2>{body.name[language]}</h2><p>{body.id === "sarykol" ? text(language, "Участок русла в районе точки команды", "Команда нүктесінің маңындағы өзен учаскесі", "River reach near the team location") : body.location[language]}</p>
         <div className="rp-coordinates"><MapPin size={16} aria-hidden="true" />{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</div>
         {body.id === "sarykol" ? <p>{text(language, "Исходные координаты команды", "Команданың бастапқы координаталары", "Original team coordinates")}<br />{body.coordinates.lat.toFixed(6)}, {body.coordinates.lng.toFixed(6)}</p> :
-          <p>{gps ? text(language, "Последний GPS робота.", "Роботтың соңғы GPS орны.", "Latest robot GPS.") : text(language, "Метка в русле.", "Арнадағы белгі.", "River marker.")}</p>}
+          <p>{gps ? text(language, "Последняя точка GPS робота", "Роботтың соңғы GPS орны", "Last robot GPS point") : text(language, "Метка в русле.", "Арнадағы белгі.", "River marker.")}</p>}
         {layer === "density" && <div className="wg-density-explainer"><Layers size={21} aria-hidden="true" /><h3>{text(language, "Где больше скоплений", "Қай жерде көбірек жиналған", "Where concentrations are higher")}</h3><p>{text(language, "От синего к красному: пример распределения мусора в русле. Цвета показывают относительную плотность, а не массу отходов.", "Көктен қызылға дейін: өзен арнасындағы қоқыстың таралу мысалы. Түс қалдық массасын емес, салыстырмалы тығыздықты көрсетеді.", "Blue to red shows an example distribution within the river channel. Colours represent relative density, not waste mass.")}</p><span className="wg-demo-badge">{text(language, "Демонстрационный слой", "Демонстрациялық қабат", "Demonstration layer")}</span></div>}
         <Link href={`/water/${body.id}`} className="rp-button primary full">{text(language, "Параметры воды", "Су параметрлері", "Water parameters")}</Link>
       </aside>}

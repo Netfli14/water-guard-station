@@ -8,13 +8,14 @@ import ts from 'typescript';
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'riverpulse-tests-'));
 const require=createRequire(import.meta.url);
 fs.symlinkSync(path.resolve('node_modules'),path.join(root,'node_modules'),'dir');
-for(const name of ['robot-protocol','bluetooth-client','admin-auth','user-auth']){
+for(const name of ['robot-protocol','last-run','bluetooth-client','admin-auth','user-auth']){
   const source=fs.readFileSync(`lib/${name}.ts`,'utf8');
   const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   fs.writeFileSync(path.join(root,name+'.js'),compiled);
 }
 const {TelemetryDecoder,validateTelemetry,isFresh,secureEndpoint,BLE_SERVICE,BLE_TELEMETRY,BLE_COMMAND,detectionSchema}=require(path.join(root,'robot-protocol.js'));
 const {RobotBluetoothClient}=require(path.join(root,'bluetooth-client.js'));
+const {appendReading,cloudReading,readSnapshot,writeSnapshot,MAX_RUN_SAMPLES}=require(path.join(root,'last-run.js'));
 const adminAuth=require(path.join(root,'admin-auth.js'));
 const userAuth=require(path.join(root,'user-auth.js'));
 after(()=>fs.rmSync(root,{recursive:true,force:true}));
@@ -170,4 +171,35 @@ test('HTTP ingestion authenticates, persists and returns the same real packet',a
     globalThis.fetch=previous.fetch;
     for(const [key,value] of [['SUPABASE_URL',previous.url],['SUPABASE_SERVICE_ROLE_KEY',previous.key],['ROBOT_INGEST_TOKEN',previous.token]]){if(value===undefined)delete process.env[key];else process.env[key]=value}
   }
+});
+
+test('last snapshot retains zero readings without replaying commands',()=>{
+ const original={...packet,source:'bluetooth',ph:0,receivedAt:5000};
+ const serialized=writeSnapshot({...original,ack:{id:'abc',command:'stop',ok:true}});
+ assert.deepEqual(readSnapshot(serialized,6000),original);
+ assert.equal(Object.hasOwn(JSON.parse(serialized).packet,'ack'),false);
+ assert.equal(readSnapshot(serialized,4000),null);
+});
+test('empty, corrupt or invalid archived readings stay empty',()=>{
+ for (const raw of [null,'bad','{}',JSON.stringify({receivedAt:5000,source:'network',packet:{...packet,ph:19}}),
+  JSON.stringify({receivedAt:5000,source:'invalid',packet})]) assert.equal(readSnapshot(raw,6000),null);
+ for(const stamp of [-5,0,7000,NaN,null]) assert.throws(()=>cloudReading(packet,stamp,6000));
+ assert.throws(()=>cloudReading({...packet,robotId:'rc-02'},5000,6000));
+});
+test('new boots start a separate journal, delayed packets and duplicates cannot replace it',()=>{
+ const first=cloudReading(packet,5000,6000);
+ const next={...first,bootId:'next',seq:0,receivedAt:5100};
+ const journal=appendReading([first],next);
+ assert.deepEqual(journal,[next]);
+ assert.equal(appendReading(journal,first),journal);
+ assert.equal(appendReading(journal,{...next,receivedAt:5200}),journal);
+ const legacy={...first,bootId:undefined};
+ assert.deepEqual(appendReading([legacy],{...legacy,seq:1}),[{...legacy,seq:1}]);
+});
+test('a long run retains only the most recent samples',()=>{
+ let readings=[];
+ for(let i=0;i<=MAX_RUN_SAMPLES;i++) readings=appendReading(readings,{...packet,seq:i,source:'network',receivedAt:5000+i});
+ assert.equal(readings.length,MAX_RUN_SAMPLES);
+ assert.equal(readings[0].seq,1);
+ assert.equal(readings.at(-1).seq,MAX_RUN_SAMPLES);
 });

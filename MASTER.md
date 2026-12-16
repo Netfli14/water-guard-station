@@ -2,57 +2,40 @@
 
 RiverPulse / Water Guard is an environmental monitoring platform for the team, robot operators, residents and jury guests. Its primary tasks are viewing received measurements, locating the robot, reporting pollution and operating RC-01. The homepage explains the project; the operational screens prioritise clear controls and readings.
 
-The November 2026 refinement follows the user's request for more depth, the newly supplied design rules, two harmonious colours and one contrasting accent. Preserve the existing brand, factual content, role destinations and hardware behaviour.
-
-## Colour tokens
+## December 2026 colour tokens
 
 | Token | Value | Role |
 | --- | --- | --- |
-| teal | #31798C | Water tone, links and operational actions |
-| forest | #123D48 | Related dark water tone, headings and system section |
-| chestnut | #102F38 | Deep water tone for the footer |
-| sand | #D8E2DC | Neutral supporting surfaces and light text on dark water |
-| milk | #F4F5EF | Light page ground |
-| white | #FFFFFF | Panels and action text |
-| terracotta | #F0764F | Contrasting orange accents |
-| action | #B84727 | Darker orange for white-text actions and light-surface text |
-| ink | #18363D | Body text |
+| navy | #091D2C | Page background |
+| surface | #102938 | Measurement and control panels |
+| heading | #F1F8FA | Headings and primary figures |
+| muted | #A9C3CE | Captions and units |
+| tide | #55DFCD | Actions, links and fresh telemetry |
+| on-action | #05262C | Text on primary buttons |
+| warn | #F6CA88 | Disconnected or waiting |
+| danger | #FF978E | Error messages |
 
-Public semantic token names remain compatible. Light is the default, with the existing saved dark-theme preference and switch supported. Neutral variants use colour-mix. Operational controls retain their existing meaning.
+The deeper night theme uses #040F18 as its background. The density map keeps its own colour scale. Each status has an icon and text so it remains clear without colour.
 
 ## Typography and layout
 
-Inter is self-hosted at /fonts/inter-variable.woff under the included SIL Open Font License. Its subset contains Latin, Cyrillic and all Kazakh letters. No third-party font service is required. Body text uses a sans-serif stack and data uses tabular numerals. Display size is at most 88px on changed surfaces; tracking stops at -.04em.
+Inter is self-hosted at `/fonts/inter-variable.woff` with Latin, Cyrillic and Kazakh glyphs. Measurements use tabular numerals. The shell uses responsive 20–64px gutters. The gallery fits its column on tablets and stacks below the introduction at 760px. Use labelled native buttons, visible focus states and 44px touch targets.
 
-The shell remains at most 1440px with responsive 20–64px gutters. Homepage sections have generous separation; related copy and actions stay together. Panel corners are 16px, existing buttons 12px, and the hero's large curved corner belongs to the river scene rather than ordinary cards. Controls retain their semantic links, buttons, tabs, form labels and visible focus states. Touch targets are at least 44px except inherited document-viewer controls. The guest desktop header uses one row; mobile retains expandable navigation.
+## Photographs
 
-Depth comes from actual photographic objects overlapping their background and soft shadows with a downward offset. Data panels use a single border rather than shadow and border together. Screens stack below 760px; 1100px and 400px refine density and scale.
-
-## Assets and allowed patterns
-
-Allowed patterns: actual RC-01 and station photographs extracted with their original alpha masks from the supplied English presentation; the supplied Ishim photograph; geometric river linework; a water plane beneath the robot; scroll-synchronised river lines and kinetic process typography; a sticky four-stage story with prototype photo transitions and explicitly labelled schematic drawings; offset soft shadows on physical photo objects; overlapping photos; a dark system section; the existing interactive halftone footer; separators between role choices and actual data rows.
-
-Asset provenance:
-
-- `rivercleaner-prototype.webp`: embedded robot photograph from presentation page 3.
-- `station-prototype.webp`: embedded station photograph from presentation page 1.
-- `ishim-field-test.jpg`: embedded Ishim photograph from presentation page 7; caption identifies the river and city without inventing a test date.
-
-Do not add generated hardware, unlabelled synthetic readings, decorative status lights, glass panels, background grids, invented claims or perpetual decorative motion. Keep the real logo and favicon. The presentation and poster remain byte-for-byte unchanged.
+The nine WebP files under `public/assets/field/` use the team's December photos. The three full robot views use transparent masks. The other six are cropped details. The previous public image paths also serve the new hardware photos. Keep the uncropped room photos and image metadata out of public assets and version control. Keep the logo, favicon, presentation, poster and QR destinations intact.
 
 ## Motion
 
-Use existing Framer Motion and native CSS; no new runtime dependencies.
+The robot enters over 640ms. Two finite current traces run behind it. Only the linework responds to mouse movement. Switching photos uses a 380ms entrance and a 160ms exit. Allow swipe, arrow keys, on-screen controls and Escape to close the enlarged view. The four-stage story pairs each step with a hardware photo and an explanatory drawing. Narrow screens and touch devices use the step buttons without sticky scrolling.
 
-- The robot has one 900ms arrival using cubic-bezier(.16,1,.3,1), followed by finite water-ring arrivals. Summary and actions enter in a 140–360ms sequence. The scene replay remains available.
-- Pointer rotation is limited to 2.5 degrees per axis, using motion values and springs with stiffness 180 and damping 28. Movement does not update React state. Mouse leave and pointer cancellation reset the pose; touch does not drive it.
-- Reduced motion removes arrival, pointer rotation, photo zoom and kinetic text. It also removes the sticky scroll story: all four stages remain available through ordinary buttons. Copy and actions remain visible.
-- Desktop scroll moves the robot by at most 92px, counter-moves the river linework by 54px and rotates the photo by at most 7 degrees. These values update outside React; story state changes only at four section boundaries. On touch and narrow viewports the story uses manual stage buttons, with no pinned scroll interval.
-- Story photo changes use 650ms entry / 200ms exit; diagram changes use a 160ms crossfade and finite 1100ms SVG line drawing. The drawings are labelled as explanations, never live measurements. Headings reveal by line in 700ms; role rows lift once in 650ms. All new animation uses existing Framer Motion / CSS.
-- Inherited operational micro interactions use 150ms; UI feedback uses 200–280ms. Existing section reveals, river-line replay and halftone-footer behaviour remain supported outside the revised homepage.
-- Animate transform and opacity for new motion; short SVG stroke drawing is restricted to the small explanatory graphics. No perpetual homepage motion, layout-property animation, or persistent will-change.
+Respect changes to reduced motion while the page is open. The backdrop can be paused independently. The robot provider stays outside route animations so transitions never delay readings or STOP commands.
 
-The robot provider remains outside route animations. Animation must never delay packets, notifications or STOP commands.
+## Last run
+
+A disconnected robot with no readings shows only its disconnected status. A retained packet shows the time received in Kazakhstan and the last-run label. Confirm current readings through the active connection or the server. A restored session snapshot alone cannot establish a live connection.
+
+The latest-reading endpoint supplies a single packet. The tab holds up to 900 packets for the current boot and caches only the most recent validated reading across reloads. A changed boot ID starts a new journal. Weekly examples remain in separately labelled sections and never enter the measurement export.
 
 ## Functional constraints
 
@@ -60,9 +43,9 @@ Preserve all existing routes, language switching (RU/KZ/EN), theme switching, us
 
 Do not change ESP32 BLE GATT, firmware, packet validation, STOP acknowledgements, WSS, authenticated HTTP ingestion, Google Maps, camera/YOLO, stored data, original PDFs or QR destinations for a visual task.
 
-## 21 November: density map and immediate entry
+## Density map and immediate entry
 
-The map opens on the team's Sarykol coordinate, 42.535650, 68.288398, with a waste-density mode selected. The existing Google map remains available through the ordinary-map switch, and both rivers remain selectable. The scientific blue–cyan–green–yellow–orange–red ramp is confined to the density visualisation; the rest of the site retains the two water colours and orange accent. The first homepage action uses chestnut text on terracotta (4.99:1).
+The map opens on the team's Sarykol coordinate, 42.535650, 68.288398, with a waste-density mode selected. The existing Google map remains available through the ordinary-map switch, and both rivers remain selectable. The scientific blue–cyan–green–yellow–orange–red ramp is confined to the density visualisation.
 
 Density is a deterministic, explicitly labelled demonstration with a relative index. It has no mass units or live timestamps and never enters telemetry, reports or exports. Do not imply that its clusters were measured or that the robot was moved to Sarykol. Preserve the supplied coordinate rather than inventing river geometry.
 
