@@ -3,6 +3,7 @@ import "./globals.css";
 import "./waterguard.css";
 import "./site-backdrop.css";
 import { SiteBackdrop } from "@/components/site-backdrop";
+import "./exhibit.css";
 import { RobotProvider } from "@/components/robot-provider";
 
 export const metadata: Metadata = {

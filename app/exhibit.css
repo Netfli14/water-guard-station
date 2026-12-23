@@ -1,0 +1,376 @@
+/* Water Guard Station / RC-01. Component styles are isolated from the operator panel. */
+@font-face {
+  font-family: "WG Inter";
+  src: url("/fonts/inter-variable.woff") format("woff");
+  font-style: normal;
+  font-weight: 200 850;
+  font-display: swap;
+}
+html:has(.wg-exhibit) {scroll-padding-top:0;background:#02060d}
+body:has(.wg-exhibit) {margin:0;background:#02060d}
+body:has(.wg-zoom[open]) {overflow:hidden}
+.wg-exhibit,.wg-bar {
+  --sea:#02060d;
+  --deck:#0a101b;
+  --fg:#f3f7ff;
+  --soft:#bdc8d8;
+  --edge:#405063;
+  --pulse:#4696ff;
+  --action-blue:#135eee;
+  --inset:clamp(24px,5.2vw,112px);
+  --bar:clamp(80px,10svh,108px);
+  --ease-out:cubic-bezier(.2,.7,.16,1);
+  font-family:"WG Inter",Arial,sans-serif;
+  color:var(--fg);color-scheme:dark;isolation:isolate;
+}
+.dark :is(.wg-exhibit,.wg-bar) {--sea:#010307;--deck:#040810;--soft:#d0d9e5;--edge:#516074}
+.wg-exhibit {--exit:0;background:var(--sea);overflow:clip}
+html:has(.wg-exhibit) {scrollbar-color:#415573 #02060d}
+:is(.wg-bar,.wg-exhibit) :is(a,button) {color:inherit;text-decoration:none;touch-action:manipulation}
+:is(.wg-bar,.wg-exhibit) button {font-family:inherit;cursor:pointer;padding:0}
+:is(.wg-bar,.wg-exhibit) [hidden] {display:none!important}
+:is(.wg-bar,.wg-exhibit) :is(a,button):focus-visible {outline:3px solid #81b8ff;outline-offset:5px}
+:is(.wg-bar,.wg-exhibit) button:disabled {opacity:.32;cursor:default}
+.wg-exhibit :is(h1,h2,h3,p) {margin:0;color:inherit}
+.wg-exhibit h2 {font-size:clamp(44px,5.8vw,116px);font-weight:510;text-transform:uppercase;line-height:.96;letter-spacing:-.036em;text-wrap:balance}
+.wg-exhibit p {font-size:clamp(1.06rem,1.45vw,1.7rem);line-height:1.42;color:var(--soft);text-wrap:pretty}
+.wg-bar {
+  position:fixed;top:0;left:0;z-index:60;width:100%;height:var(--bar);padding:0 var(--inset);
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  background:var(--sea);transition:background-color .32s;
+}
+.wg-bar[data-scrolled], .wg-bar[data-open=true] {background:color-mix(in srgb,var(--sea) 96%,transparent)}
+.wg-brand {position:relative;width:clamp(148px,12vw,200px);min-height:44px;display:flex;align-items:center}
+.wg-brand::after {content:"";position:absolute;inset:0;background:url("/water-guard-logo.webp") center / contain no-repeat;filter:grayscale(1) invert(1) brightness(1.8);mix-blend-mode:screen}
+.wg-brand img {display:block;width:100%;height:auto;opacity:0}
+.wg-top-links,.wg-head-options,.wg-language,.wg-head-link,.wg-menu {display:flex;align-items:center;justify-content:center}
+.wg-top-links {gap:clamp(24px,3vw,64px)}
+.wg-top-links a,.wg-head-options,.wg-language,.wg-head-link {
+  font-weight:500;font-size:clamp(.8125rem,.94vw,1rem);line-height:1;text-transform:uppercase;
+}
+.wg-top-links a {position:relative;display:flex;align-items:center;min-height:44px}
+.wg-top-links a::after {
+  content:"";position:absolute;left:0;right:0;bottom:4px;border-bottom:1px dashed var(--pulse);
+  transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease-out);
+}
+.wg-top-links :is([aria-current],a:hover)::after {transform:scaleX(1)}
+.wg-head-options {justify-content:flex-end;gap:24px}
+.wg-locales {position:relative}
+.wg-language {gap:5px;min-width:44px;min-height:44px}
+.wg-language svg {transition:transform .2s}
+.wg-language[aria-expanded=true] svg {transform:rotate(180deg)}
+.wg-head-link {padding:0 24px;min-height:44px;border:1px solid #d9e5f799;border-radius:36px;white-space:nowrap}
+.wg-head-link:hover {background:var(--fg);color:var(--sea)}
+.wg-menu {width:44px;height:44px;margin-right:-10px}
+.wg-menu[data-account=false] {display:none}
+.wg-popover,.wg-drawer {
+  position:absolute;background:var(--deck);border:1px solid #94aec338;z-index:10;
+  padding:8px 16px;border-radius:16px;animation:wg-appear .25s var(--ease-out);
+}
+.wg-popover {top:100%;right:-24px;width:204px}
+.wg-popover button,.wg-drawer a {min-height:46px;display:flex;align-items:center;justify-content:space-between;width:100%;font-size:1rem;font-weight:420;text-transform:none}
+.wg-popover button:is(:hover,[aria-pressed=true]),.wg-drawer a:hover,.wg-language:hover {color:var(--pulse)}
+.wg-popover .wg-theme {border-top:1px dashed var(--edge);color:var(--soft);font-size:.94rem}
+.wg-drawer {top:calc(100% - 4px);right:var(--inset);width:min(360px,calc(100% - 2 * var(--inset)));max-height:calc(100dvh - var(--bar) - 16px);overflow:auto}
+.wg-drawer a+a {border-top:1px dashed var(--edge)}
+.wg-drawer .rp-icon-button {border:0;color:var(--fg);background:none}
+@media(min-width:981px){.wg-drawer [data-part]{display:none}}
+
+/* The photograph, hotspots and highlights share one coordinate plane. */
+.wg-cover {
+  position:relative;isolation:isolate;min-height:max(660px,100svh);
+  display:flex;align-items:center;padding:calc(var(--bar) + 32px) var(--inset) 108px;
+  overflow:clip;background:var(--sea);
+}
+.wg-plate {
+  position:absolute;z-index:-1;right:-.5vw;width:76.5vw;aspect-ratio:1672/941;
+  top:50%;transform-origin:68% 51%;transform:translateY(calc(-50% + var(--exit) * 16svh)) scale(calc(1 + var(--exit)*.36));
+  opacity:calc(1 - var(--exit) * 1.25);
+}
+.wg-river,.wg-glints {
+  width:100%;height:100%;position:absolute;inset:0;object-fit:fill;
+  mask-image:linear-gradient(90deg,transparent,#000 26%),linear-gradient(transparent,#000 14%,#000 87%,transparent);
+  mask-composite:intersect;
+}
+.wg-glints {background:url("/assets/rc-river.webp") center / 100% 100%;mix-blend-mode:screen;pointer-events:none;
+  mask-image:linear-gradient(125deg,transparent 26%,#000 43%,transparent 60%);
+  mask-size:380% 100%;opacity:.29;animation:wg-gleam 8s ease-in-out infinite;
+  clip-path:polygon(0 12%,72% 12%,99% 32%,99% 86%,66% 95%,0 78%);
+}
+@keyframes wg-gleam {0% {mask-position:100% 0} 64%,100% {mask-position:0 0}}
+.wg-pin {
+  position:absolute;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  transform:translate(-50%,-50%);background:#030911a8;border:1px solid #edf5ffc7;
+  transition:color .2s,background-color .2s;
+}
+.wg-pin::before {content:"";position:absolute;inset:-6px;border:1px solid #f4f9ff45;border-radius:50%}
+.wg-pin svg {width:20px;stroke-width:1.5;transition:transform .35s var(--ease-out)}
+.wg-pin:is(:hover,:focus-visible) {color:var(--sea);background:var(--fg)}
+.wg-pin:is(:hover,:focus-visible) svg {transform:rotate(90deg)}
+.wg-pin span {position:absolute;width:max-content;bottom:calc(100% + 12px);background:var(--sea);color:var(--fg);font-size:.875rem;
+  border-radius:12px;padding:8px 12px;opacity:0;transform:translateY(6px);transition:opacity .24s,transform .24s;pointer-events:none}
+.wg-pin:is(:hover,:focus-visible) span {opacity:1;transform:none}
+.wg-pin.optical {left:58%;top:23%}
+.wg-pin.probes {left:88%;top:68%}
+.wg-intro {position:relative;pointer-events:none;opacity:calc(1 - var(--exit)*2);width:max-content;max-width:48%;padding-top:8px}
+.wg-intro :is(a,button) {pointer-events:auto}
+.wg-model-name {display:flex;align-items:center;gap:12px;text-transform:uppercase;line-height:1.2;letter-spacing:.035em;font-size:clamp(.8125rem,1vw,1.15rem);font-weight:510}
+.wg-model-name i {height:1em;width:1.45em;display:block;background:repeating-linear-gradient(90deg,#227bff 0 23%,transparent 23% 38.5%);transform:skewX(-18deg);margin-left:2px}
+.wg-intro h1 {margin:clamp(24px,3.3svh,48px) 0;text-transform:uppercase;line-height:.88;letter-spacing:-.045em;
+  font-weight:540;font-size:clamp(72px,min(10.35vw,17.5svh),258px)}
+.wg-intro h1>span {display:block}
+.wg-intro p {font-size:clamp(1.06rem,1.46vw,1.73rem);line-height:1.42;max-width:min(33vw,27em);color:#d3dce8}
+.wg-actions {margin-top:clamp(28px,4.5svh,60px);display:flex;align-items:center;gap:clamp(18px,2vw,40px)}
+.wg-exhibit .wg-action,.wg-exhibit .wg-quiet,.wg-caption button {
+  font-weight:510;font-size:clamp(.8125rem,.96vw,1.05rem);line-height:1.2;text-transform:uppercase;
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;
+}
+.wg-exhibit .wg-action {min-height:clamp(52px,4vw,68px);padding:14px clamp(22px,2vw,38px);border-radius:36px;background:var(--action-blue);color:#f7faff}
+.wg-action svg {transition:transform .35s var(--ease-out)}
+.wg-action:hover svg {transform:rotate(-18deg)}
+.wg-exhibit .wg-action:hover {background:#094bcf}
+.wg-exhibit .wg-action:active {transform:scale(.976)}
+.wg-exhibit .wg-quiet {text-decoration:underline;text-underline-offset:6px;text-decoration-color:#b9c7db70}
+.wg-exhibit .wg-quiet:hover,.wg-caption button:hover {color:var(--pulse)}
+.wg-rail {position:absolute;bottom:clamp(24px,4.5svh,68px);left:var(--inset);right:var(--inset);
+  display:grid;align-items:center;grid-template-columns:1fr auto 1fr;font-size:clamp(.8125rem,.95vw,1rem);font-weight:460;color:var(--soft);opacity:calc(1 - var(--exit)*4)}
+.wg-location,.wg-state,.wg-state .wg-run {display:flex;align-items:center;gap:10px}
+.wg-location {text-transform:uppercase}
+.wg-location svg {color:var(--pulse)}
+.wg-state {justify-content:flex-end;gap:24px}
+.wg-exhibit .wg-state .wg-run {background:none;border:none;padding:0;margin:0;font-size:inherit;color:inherit;line-height:1.3}
+.wg-state .wg-run>svg {width:17px;color:var(--soft)}
+.wg-exhibit .wg-run[data-state=live] svg {color:#73e6bc}
+.wg-state .wg-run strong {font-weight:450;color:inherit;font-size:inherit}
+.wg-state .wg-run p {font-size:.8rem}
+.wg-down,.wg-motion,.wg-round,.wg-frame-nav button,.wg-zoom-close,.wg-photo-main>span {
+  border:1px solid #d0e4ff63;border-radius:50%;display:inline-grid;place-items:center;width:44px;height:44px;
+  flex:none;transition:color .2s,background-color .2s,border-color .2s;
+}
+.wg-down svg {animation:wg-dip 2.8s ease-in-out infinite}
+@keyframes wg-dip {0%,55%,100% {transform:translateY(-2px)} 27% {transform:translateY(3px)}}
+.wg-down:hover,.wg-motion:hover,.wg-round:enabled:hover,.wg-frame-nav button:hover,.wg-zoom-close:hover,.wg-photo-main:hover>span {border-color:var(--fg);background:#e3eeff1a}
+@keyframes wg-appear {from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference) {
+  .wg-exhibit[data-still=false] .wg-intro {animation:wg-appear .62s var(--ease-out)}
+}
+
+/* A single pinned stage. The markers are real anchors for history and keys. */
+.wg-show {--step:88svh;--progress:0;position:relative;height:calc(100svh + 5.24 * var(--step));background:var(--sea)}
+.wg-stop {position:absolute;left:0;display:block;height:1px;width:1px;pointer-events:none}
+.wg-viewport {position:sticky;top:0;min-height:100svh;display:grid;align-items:center;
+  grid-template-columns:25% 50% 25%;padding:var(--bar) var(--inset) 112px}
+.wg-craft,.wg-backup {width:100%;height:65svh;grid-column:2;grid-row:1;object-fit:contain;pointer-events:none}
+.wg-backup {padding:8%;animation:wg-appear .34s var(--ease-out)}
+.wg-craft {opacity:0;transition:opacity .3s}
+.wg-craft[data-available=true] {opacity:1}
+.wg-show-title {grid-area:1 / 1}
+.wg-caption {grid-area:1 / 3}
+.wg-show-title,.wg-caption {opacity:var(--copy-alpha,1);transform:translateY(calc(var(--travel,0) * 1px))}
+.wg-show-title .wg-model-name {color:var(--soft);margin-bottom:24px}
+.wg-show-title h2 {font-size:clamp(30px,3.1vw,84px);line-height:1.02;letter-spacing:-.025em;overflow-wrap:anywhere}
+.wg-caption button {margin-top:20px;color:var(--fg)}
+.wg-caption button svg {color:var(--pulse)}
+.wg-transport {display:flex;align-items:center;justify-content:center;gap:32px;position:absolute;bottom:6svh;left:var(--inset);right:var(--inset)}
+.wg-stops {position:relative;display:flex;justify-content:space-between;gap:12px;width:min(78%,900px)}
+.wg-stops::before,.wg-stops::after {content:"";width:100%;position:absolute;bottom:0;left:0;border-bottom:1px dashed var(--edge)}
+.wg-stops::after {border-bottom:2px solid var(--pulse);transform:scaleX(calc(.03 + .97 * var(--progress)));transform-origin:left}
+.wg-stops button {color:var(--soft);min-height:48px;font-size:clamp(.875rem,1.05vw,1.125rem);font-weight:480}
+.wg-stops button[aria-pressed=true],.wg-stops button:hover {color:var(--pulse)}
+.wg-exhibit[data-still=true] .wg-show {height:auto}
+.wg-exhibit[data-still=true] .wg-viewport {position:relative}
+.wg-exhibit[data-still=true] * {animation:none!important;transition:none!important}
+html:has(.wg-exhibit[data-still=true]) {scroll-behavior:auto}
+.wg-photographs,.wg-participate {
+  display:grid;align-items:center;grid-template-columns:40% 1fr;gap:clamp(32px,6vw,140px);padding:calc(var(--bar) + 40px) var(--inset) 88px;
+}
+.wg-photographs {min-height:100svh;background:var(--deck)}
+.wg-photo-aside h2 {font-size:clamp(40px,5.35vw,108px)}
+.wg-photo-aside p {min-height:3em;margin:32px 0 8px}
+.wg-frame-nav {display:flex;gap:20px;align-items:center;font-size:1rem;font-variant-numeric:tabular-nums}
+.wg-contact-sheet {margin-top:32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:500px}
+.wg-contact-sheet button {border-radius:12px;overflow:hidden;aspect-ratio:1.26;width:100%;min-width:0;min-height:44px;background:#171e28;border:1px solid transparent;opacity:.68}
+.wg-contact-sheet button:hover,.wg-contact-sheet button[aria-pressed=true] {opacity:1}
+.wg-contact-sheet button[aria-pressed=true] {border-color:var(--pulse);outline:1px solid var(--pulse)}
+.wg-contact-sheet img {width:100%;height:100%;object-fit:cover}
+.wg-contact-sheet button:nth-child(-n+3) img {object-fit:contain;padding:4px}
+.wg-photo-main {position:relative;width:100%;height:68svh;cursor:zoom-in!important}
+.wg-photo-main img,.wg-zoom img {width:100%;height:100%;object-fit:contain;user-select:none;touch-action:pan-y pinch-zoom;animation:wg-appear .4s var(--ease-out)}
+.wg-photo-main>span {position:absolute;right:0;bottom:0;background:#02060dbf}
+.wg-zoom {position:fixed;inset:0;margin:auto;width:100%;height:100dvh;max-width:none;max-height:none;background:#02060dfc;color:var(--fg);padding:6vh var(--inset) 3vh;border:0}
+.wg-zoom::backdrop {background:#02060d}
+.wg-zoom img {height:78%;pointer-events:auto}
+.wg-zoom>div {height:22%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.wg-zoom-close {position:absolute;right:var(--inset);top:28px;background:var(--sea);z-index:2}
+.wg-field {display:flex;min-height:96svh;position:relative;isolation:isolate;align-items:flex-end;padding:calc(var(--bar) + 80px) var(--inset) 11svh;overflow:clip}
+.wg-field>img,.wg-field::before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(.58)}
+.wg-field::before {content:"";z-index:-1;background:linear-gradient(0deg,#02060dee,transparent 92%),linear-gradient(84deg,#02060d8a,transparent 72%)}
+.wg-field h2 {font-size:clamp(64px,9.2vw,210px)}
+.wg-field p {max-width:32em;margin:28px 0 36px;color:var(--fg)}
+.wg-field .wg-action,.wg-participate .wg-action {background:var(--fg);color:var(--sea)}
+.wg-exhibit :is(.wg-participate,.wg-field) .wg-action:hover {background:#ccddff}
+.wg-participate {min-height:80svh;align-items:start;padding-block:calc(var(--bar) + 10svh)}
+.wg-participate h2 {margin-bottom:40px}
+.wg-role-link {display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:32px 0;border-top:1px dashed var(--edge)}
+.wg-role-link:last-child {border-bottom:1px dashed var(--edge)}
+.wg-role-link svg:first-child {color:var(--pulse);align-self:start;margin-top:4px}
+.wg-role-link h3 {font-weight:500;font-size:clamp(1.4rem,2.3vw,3.8rem);line-height:1.18;letter-spacing:-.02em;transition:color .24s}
+.wg-role-link p {margin-top:8px;font-size:clamp(1rem,1.15vw,1.45rem)}
+.wg-role-link:hover h3 {color:var(--pulse)}
+@supports (animation-timeline:view()) {
+  @media(prefers-reduced-motion:no-preference) {
+    .wg-exhibit[data-still=false] .wg-field>img {
+      animation:wg-shore linear both;animation-timeline:view();animation-range:entry 0% cover 64%;
+    }
+    @keyframes wg-shore {from {transform:scale(1.22);clip-path:inset(15% 22%)} to {transform:none;clip-path:inset(0%)}}
+  }
+}
+@media(max-width:1100px) and (min-width:761px) {
+  .wg-exhibit,.wg-bar {--inset:4vw}
+  .wg-intro h1 {font-size:10.1vw}
+  .wg-intro {max-width:49%}
+  .wg-intro p {max-width:36vw}
+  .wg-plate {width:75.5vw;right:0}
+  .wg-viewport {grid-template-columns:26% 47% 27%}
+  .wg-show-title h2 {font-size:2.83vw}
+  .wg-actions {gap:16px}
+  .wg-exhibit .wg-action {padding-inline:18px;gap:8px}
+  .wg-transport {gap:20px}
+  .wg-pin.probes {left:88%;top:67%}
+  .wg-photo-main {height:55svh}
+}
+@media(max-width:980px) {
+  .wg-bar {display:flex;justify-content:space-between}
+  .wg-top-links {display:none}
+  .wg-menu[data-account=false] {display:flex}
+  .wg-head-options {gap:18px}
+  .wg-exhibit,.wg-bar {--bar:76px}
+  .wg-participate {gap:32px;grid-template-columns:35% 1fr}
+}
+@media(max-width:760px), (max-aspect-ratio: 4/5) and (max-width:1100px) {
+  .wg-exhibit,.wg-bar {--inset:clamp(20px,5.5vw,48px);--bar:72px}
+  .wg-brand {width:clamp(118px,28vw,164px)}
+  .wg-head-options {gap:14px}
+  .wg-head-link {padding-inline:16px;min-height:40px;font-size:.8rem}
+  .wg-locales {font-size:.82rem}
+  .wg-popover {right:-72px}
+  .wg-cover {min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:calc(var(--bar) + 4svh) var(--inset) 88px}
+  .wg-intro {width:100%;max-width:none;position:static;padding:0}
+  .wg-model-name {font-size:.785rem;gap:10px}
+  .wg-intro h1 {font-size:clamp(62px,min(20vw,10.5svh),126px);margin:20px 0 16px;line-height:.89}
+  .wg-intro p {font-size:clamp(1rem,2.85vw,1.4rem);max-width:27em;line-height:1.38}
+  .wg-actions {margin-top:22px;gap:20px;flex-wrap:wrap}
+  .wg-exhibit .wg-action,.wg-exhibit .wg-quiet {font-size:.8125rem;gap:8px;min-height:48px}
+  .wg-exhibit .wg-action {padding-inline:20px}
+  .wg-plate {position:relative;top:auto;right:auto;order:2;flex:none;width:min(117vw,85svh);margin:12px 0 -4px;
+    align-self:center;transform:translateX(-8.7%) translateY(calc(var(--exit)*7svh)) scale(calc(1 + var(--exit)*.32))}
+  .wg-river {mask-image:linear-gradient(transparent,#000 13%,#000 89%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 97%,transparent);mask-composite:intersect}
+  .wg-pin {width:36px;height:36px}
+  .wg-pin::before {inset:-4px}
+  .wg-pin svg {width:17px}
+  .wg-pin.probes {left:88%;top:68%}
+  .wg-rail {display:flex;bottom:20px;justify-content:space-between;gap:12px;font-size:.79rem}
+  .wg-location {font-size:.76rem;gap:6px;text-transform:none}
+  .wg-down {display:none}
+  .wg-state,.wg-exhibit .wg-state .wg-run {gap:8px}
+  .wg-state .wg-run svg {display:none}
+  .wg-exhibit .wg-state .wg-run strong {font-size:.78rem}
+  .wg-viewport {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;padding:calc(var(--bar) + 12px) var(--inset) 24px;
+    gap:12px;height:max(100svh,640px)}
+  .wg-show {--step:78svh;height:calc(max(100svh,640px) + 5.24 * var(--step))}
+  .wg-show-title {grid-area:1/1;align-self:start}
+  .wg-show-title .wg-model-name {margin-bottom:12px}
+  .wg-show-title h2 {font-size:clamp(32px,8vw,62px);min-height:2.1em;max-width:14em;line-height:1}
+  .wg-craft,.wg-backup {grid-area:2/1;height:100%;width:100%;min-height:0;max-height:50svh}
+  .wg-backup {padding:4px}
+  .wg-caption {grid-area:3/1;max-width:34rem}
+  .wg-caption p {font-size:clamp(1rem,2.7vw,1.24rem);min-height:5.6em;line-height:1.4}
+  .wg-caption button {margin-top:4px;min-height:44px;font-size:.8125rem}
+  .wg-transport {position:static;grid-area:4/1;gap:14px}
+  .wg-stops {flex:1;gap:4px;justify-content:space-evenly}
+  .wg-stops button {font-size:.875rem}
+  .wg-photographs,.wg-participate {min-height:0;padding:calc(var(--bar) + 24px) var(--inset) 64px;grid-template-columns:1fr;gap:24px}
+  .wg-photo-aside {display:contents}
+  .wg-photo-aside h2 {grid-row:1;font-size:clamp(36px,9vw,70px)}
+  .wg-photo-main {grid-row:2;height:min(43svh,82vw)}
+  .wg-photo-aside p {grid-row:3;margin:0;min-height:0}
+  .wg-photo-aside .wg-frame-nav {grid-row:4}
+  .wg-contact-sheet {grid-row:5;width:100%;margin:0}
+  .wg-field {min-height:85svh;padding-block:calc(var(--bar) + 40px) 64px}
+  .wg-field h2 {font-size:clamp(48px,12.8vw,98px)}
+  .wg-participate h2 {margin-bottom:28px}
+  .wg-role-link {gap:16px;padding:24px 0}
+}
+@media(max-width:680px) {
+  .wg-stops button:not([aria-pressed=true]) {display:none}
+  .wg-stops button {text-transform:uppercase}
+  .wg-zoom>div {flex-direction:column;justify-content:center}
+  .wg-zoom img {height:74%}
+}
+@media(max-width:397px) {
+  .wg-head-options {gap:9px}
+  .wg-head-link {padding-inline:12px}
+  .wg-exhibit .wg-quiet,.wg-exhibit .wg-action {font-size:.75rem}
+  .wg-actions {gap:14px}
+  .wg-exhibit .wg-action {padding-inline:16px}
+  .wg-exhibit .wg-state .wg-run strong,.wg-location {font-size:.72rem}
+  .wg-state .wg-run {max-width:118px}
+  .wg-state {gap:6px}
+}
+@media(max-width:355px) {
+  .wg-brand {width:100px}
+  .wg-actions {gap:12px}
+  .wg-head-options {gap:5px}
+  .wg-exhibit .wg-action,.wg-quiet {font-size:.72rem}
+  .wg-exhibit .wg-action {padding-inline:12px}
+  .wg-actions {gap:10px}
+  .wg-exhibit .wg-quiet {font-size:.705rem}
+  .wg-intro p {font-size:1rem}
+  .wg-state .wg-run {max-width:106px}
+}
+@media(max-height:610px) and (orientation:landscape) {
+  .wg-exhibit,.wg-bar {--bar:56px}
+  .wg-viewport {height:100svh;min-height:310px;grid-template-columns:26% 44% 30%;grid-template-rows:1fr;gap:0;padding:64px var(--inset) 68px}
+  .wg-show-title {grid-area:1/1}
+  .wg-show-title h2 {font-size:clamp(20px,3vw,32px);min-height:0}
+  .wg-show-title .wg-model-name {font-size:.75rem;margin-bottom:8px}
+  .wg-caption {grid-area:1/3}
+  .wg-caption p {font-size:clamp(.875rem,2.1vw,1.0625rem);min-height:0}
+  .wg-caption button {margin-top:4px;min-height:38px;font-size:.75rem}
+  .wg-craft,.wg-backup {grid-area:1/2;height:58svh}
+  .wg-show {height:calc(100svh + 5.24 * var(--step))}
+  .wg-transport {position:absolute;bottom:12px;grid-area:auto}
+  .wg-stops button {min-height:42px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .wg-bar *,.wg-exhibit * {animation:none!important;transition:none!important}
+}
+
+
+/* Match the virtual and photographic cameras while the banks move out of view. */
+@media (min-width:761px) and (min-aspect-ratio:4/5) and (min-height:661px) and (prefers-reduced-motion:no-preference) {
+  .wg-exhibit[data-still=false] .wg-cover {overflow:visible}
+  .wg-exhibit[data-still=false] .wg-plate {
+    transform:translate3d(calc(-17vw * var(--exit)),calc(-50% + 100svh * var(--exit)),0) scale(calc(1 - var(--exit) * .29));
+    opacity:clamp(0,calc(1.5 - var(--exit) * 2.04),1);
+  }
+  .wg-exhibit[data-still=false] .wg-show {background:transparent}
+  .wg-exhibit[data-still=false] .wg-craft[data-available=true] {
+    transform:translate3d(calc(17vw * (1 - var(--exit))),calc(-100svh * (1 - var(--exit))),0) scale(calc(1.43 - .43 * var(--exit)));
+    opacity:clamp(0,calc(var(--exit)*2.8 - 1.05),1);transition:none;
+  }
+}
+@media(min-width:681px) and (max-width:980px) {
+  .wg-stops button {font-size:.815rem}
+}
+@media(max-height:700px) and (min-width:761px) {
+  .wg-cover {min-height:max(590px,100svh);padding-top:100px;padding-bottom:88px}
+  .wg-actions {margin-top:24px}
+}
+@media(max-width:760px) {
+  .wg-plate {max-width:calc(100vw * 1.17)}
+}
+@media(max-width:355px){
+  .wg-exhibit .wg-action {gap:6px}
+  .wg-actions .wg-action svg {width:16px}
+}

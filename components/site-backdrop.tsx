@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Pause, Play } from "lucide-react";
 import type { Language } from "@/lib/riverpulse-i18n";
 import MoltenMetal from "@/components/ui/molten-metal";
@@ -70,6 +71,7 @@ function RecordedMetal({ paused }: { paused: boolean }) {
 }
 
 export function SiteBackdrop({ children }: { children: ReactNode }) {
+  const home = usePathname() === "/";
   const [recorded, setRecorded] = useState(false);
   const useRecording = useCallback(() => setRecorded(true), []);
   const stored = useSyncExternalStore(subscribeMotion, readMotion, () => false);
@@ -82,11 +84,11 @@ export function SiteBackdrop({ children }: { children: ReactNode }) {
   }
   return (
     <MotionPreference.Provider value={{ paused, toggle }}>
-      <div className="wg-metal" data-paused={paused} aria-hidden="true">
+      {!home && <div className="wg-metal" data-paused={paused} aria-hidden="true">
         {recorded ? <RecordedMetal paused={paused} /> : <MoltenMetal onUnavailable={useRecording} colors={colors} coreColor="#BDEDEB" speed={0.23} scale={4}
           detail={3} glow={1.15} thickness={1} haze={0.89} intro={false}
           mouseInteraction flareOnClick paused={paused} dpr={0.85} />}
-      </div>
+      </div>}
       {children}
     </MotionPreference.Provider>
   );
