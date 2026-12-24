@@ -80,11 +80,32 @@ export function Anatomy({language,still,showPhoto}: {
   useEffect(() => {
     const root = section.current!;
     const surface = canvas.current!;
+    surface.setAttribute("aria-valuenow","0");
     const stage = surface.parentElement!;
     let scene: ExhibitScene | undefined;
     let requested = false, disposed = false, inView = false, raf = 0;
     let lastWidth = 0, lastHeight = 0, angle = 0, aim = 0, lastPose = -1;
     let top = 0, step = 1, offset = 0;
+    let drag:number|null=null, startX=0, turn=0, previousTurn=0;
+    const rotate=(amount:number)=>{
+      turn=Math.max(-Math.PI,Math.min(Math.PI,amount));
+      surface.setAttribute("aria-valuenow", String(Math.round(turn*180/Math.PI)));
+      lastPose=-1; schedule();
+    };
+    const begin=(e:PointerEvent)=>{
+      if(!e.isPrimary || e.button!==0 || !scene)return;
+      drag=e.pointerId;startX=e.clientX;previousTurn=turn;
+      surface.setPointerCapture(e.pointerId);
+    };
+    const finish=(e:PointerEvent)=>{if(drag===e.pointerId)drag=null};
+    const spin=(e:KeyboardEvent)=>{
+      if(e.key==="ArrowLeft" || e.key==="ArrowDown") rotate(turn-Math.PI/12);
+      else if(e.key==="ArrowRight" || e.key==="ArrowUp") rotate(turn+Math.PI/12);
+      else if(e.key==="Home"||e.key==="Escape") rotate(0);
+      else return;
+      e.preventDefault();
+    };
+    const centre=()=>rotate(0);
     const measure = () => {
       top = root.getBoundingClientRect().top + scrollY;
       step = Math.max(1, (root.offsetHeight - stage.offsetHeight) / 5.24);
@@ -93,9 +114,16 @@ export function Anatomy({language,still,showPhoto}: {
     function paint() {
       raf = 0;
       if (!inView || disposed) return;
+      // During the hand-off the transparent canvas overlaps the photograph.
+      // Leave its hotspots and pause button usable until the model takes over.
+      surface.toggleAttribute("data-interactive",still || scrollY>=top-innerHeight*.22);
       const distance = Math.max(0, (scrollY-top) / step);
       const value = still ? activeRef.current : Math.min(5, distance);
       const chapter = Math.round(value);
+      if(lastPose>=0 && Math.abs(lastPose-value)>.0001 && turn!==0 && drag===null) {
+        turn=0;
+        surface.setAttribute("aria-valuenow","0");
+      }
       updateActive(chapter);
       const phase = Math.min(1,Math.abs(value - chapter)*2);
       root.style.setProperty("--copy-alpha", String(1 - Math.pow(phase,4) * .94));
@@ -109,7 +137,7 @@ export function Anatomy({language,still,showPhoto}: {
       }
       angle += (aim - angle) * .12;
       if (lastPose !== value || Math.abs(aim-angle)>.0001 || offset!==0) {
-        scene.draw(pose(value), angle, offset);
+        scene.draw(pose(value), angle+turn, offset);
         lastPose = value;
       }
       if (Math.abs(aim-angle)>.001) schedule();
@@ -118,7 +146,11 @@ export function Anatomy({language,still,showPhoto}: {
       if (inView && !raf) raf = requestAnimationFrame(paint);
     }
     function point(e: PointerEvent) {
-      if (still || !scene || e.pointerType !== "mouse") return;
+      if(drag===e.pointerId){
+        rotate(previousTurn-(e.clientX-startX)*Math.PI*1.6/Math.max(1,surface.clientWidth));
+        return;
+      }
+      if (still || !scene || !surface.hasAttribute("data-interactive") || e.pointerType !== "mouse") return;
       aim = (e.clientX / innerWidth - .5)*.21;
       offset = (e.clientY / innerHeight - .5)*.05;
       schedule();
@@ -133,7 +165,7 @@ export function Anatomy({language,still,showPhoto}: {
     const onRestore = () => { if (scene) { lastPose = -1; setReady(true); schedule(); } };
     const load = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
-      if (!inView) return;
+      if (!inView) {surface.removeAttribute("data-interactive");return;}
       measure();
       if (requested) return;
       requested = true;
@@ -150,13 +182,17 @@ export function Anatomy({language,still,showPhoto}: {
     load.observe(root);
     resize.observe(root);
     resize.observe(document.body);
+    surface.addEventListener("pointerdown",begin);
+    surface.addEventListener("lostpointercapture",finish);
+    surface.addEventListener("dblclick",centre);
+    surface.addEventListener("keydown",spin);
     surface.addEventListener("webglcontextlost",onLoss);
     surface.addEventListener("webglcontextrestored",onRestore);
     root.addEventListener("pointermove",point,{passive:true});
     root.addEventListener("pointerleave",reset);
     window.addEventListener("hashchange",syncHash);
     window.addEventListener("scroll",schedule,{passive:true});
-    root.addEventListener("wgselect",schedule);
+    root.addEventListener("wgselect",centre);
     measure();
     syncHash();
     return () => {
@@ -167,7 +203,11 @@ export function Anatomy({language,still,showPhoto}: {
       window.removeEventListener("hashchange",syncHash);
       root.removeEventListener("pointermove",point);
       root.removeEventListener("pointerleave",reset);
-      root.removeEventListener("wgselect",schedule);
+      root.removeEventListener("wgselect",centre);
+      surface.removeEventListener("pointerdown",begin);
+      surface.removeEventListener("lostpointercapture",finish);
+      surface.removeEventListener("dblclick",centre);
+      surface.removeEventListener("keydown",spin);
       surface.removeEventListener("webglcontextlost",onLoss);
       surface.removeEventListener("webglcontextrestored",onRestore);
       scene?.dispose();
@@ -187,7 +227,12 @@ export function Anatomy({language,still,showPhoto}: {
   return <section className="wg-show" ref={section} id="system" aria-label={t("Устройство RC-01","RC-01 құрылымы","Inside RC-01")}>
     {stops.map((id,i) => <span key={id} className="wg-stop" id={id} style={{top:still ? 0 : "calc(var(--step) * "+i+")"}} aria-hidden="true"/>)}
     <div className="wg-viewport">
-      <canvas ref={canvas} className="wg-craft" data-available={ready} aria-hidden="true"/>
+      <canvas ref={canvas} className="wg-craft" data-available={ready} aria-hidden={!ready}
+        tabIndex={ready?0:-1} role="slider" aria-valuemin={-180} aria-valuemax={180} aria-valuenow={0}
+        aria-label={t("Повернуть модель RC-01","RC-01 моделін бұру","Rotate RC-01")}
+        title={t("Потяните в сторону, чтобы повернуть. Двойной щелчок вернёт исходный вид.",
+          "Бұру үшін жанға сүйреңіз. Бастапқы қалыпқа келтіру үшін екі рет басыңыз.",
+          "Drag sideways to rotate. Double-click to reset.")}/>
       {!ready && <img className="wg-backup" src={photo.path} loading="lazy" alt={photo.alt}/>}
       <div className="wg-show-title">
         <div className="wg-model-name"><i aria-hidden="true"/>{ready ? t("3D-схема RC-01","RC-01 3D сызбасы","RC-01 3D model") : "RiverCleaner RC-01"}</div>

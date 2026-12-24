@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Wordmark } from "./opening";
 import { Check, ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
 import { AppLink as Link } from "@/components/app-link";
 import { copy, LogoutButton, usePortal } from "@/components/portal";
@@ -25,7 +26,7 @@ export function ExhibitHeader({ language, setLanguage, theme, setTheme, account,
   const items = [
     ["system", t("Устройство", "Құрылымы", "Inside RC-01")],
     ["gallery", t("Галерея", "Галерея", "Gallery")],
-    ["field", t("На реке", "Өзенде", "On the river")],
+    ["field", t("Сарыколь", "Сарыкөл", "Sarykol")],
     ["join", t("Участие", "Қатысу", "Take part")],
   ];
   useEffect(() => {
@@ -74,8 +75,8 @@ export function ExhibitHeader({ language, setLanguage, theme, setTheme, account,
         close();
       }
     }}>
-    <a href="#start" className="wg-brand" onClick={close}>
-      <img src="/water-guard-logo.webp" alt="Water Guard" width="164" height="40" />
+    <a href="#start" className="wg-brand" aria-label="Water Guard" onClick={close}>
+      <Wordmark />
     </a>
     <nav className="wg-top-links" aria-label={t("Разделы проекта","Жоба бөлімдері","Project sections")}>{navigation}</nav>
     <div className="wg-head-options">
@@ -101,6 +102,7 @@ export function ExhibitHeader({ language, setLanguage, theme, setTheme, account,
     </div>
     <nav id="wg-menu-list" className="wg-drawer" hidden={open !== "menu"} aria-label={t("Меню","Мәзір","Menu")}>
       {navigation}
+      <Link className="wg-mobile-entry" href={session ? account : "/login"} onClick={close}>{entry}</Link>
       {links.map(([name,href]) => <Link key={href} href={href} onClick={close}>{name}</Link>)}
       {session ? <LogoutButton language={language}/> :
         <Link href="/register" onClick={close}>{t("Регистрация","Тіркелу","Register")}</Link>}

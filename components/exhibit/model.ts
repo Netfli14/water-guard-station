@@ -63,13 +63,14 @@ export function createScene(canvas: HTMLCanvasElement): ExhibitScene {
   scene.add(...all);
   const target = new T.Vector3(), origin = new T.Vector3(0,.17,0);
   const focus = new T.Vector3();
-  const azimuth = blend(.66,-.36,.19,1.18,.58);
-  const elevation = blend(.54,.24,1.16,.26,.72);
+  const azimuth = blend(.585,-.36,.19,1.18,.58);
+  const elevation = blend(.48,.24,1.16,.26,.72);
   let width = 1, height = 1;
   let timer = 0, lowResolution = false, lastFrame = 0;
   return {
     resize(w,h) {
       width = Math.max(1,w); height = Math.max(1,h);
+      window.clearTimeout(timer);
       lowResolution = false;
       renderer.setPixelRatio(gl ? Math.min(1.8,devicePixelRatio,1400/Math.max(width,height)) : 1);
       renderer.setSize(width,height,false);
@@ -86,7 +87,7 @@ export function createScene(canvas: HTMLCanvasElement): ExhibitScene {
       for (const [i,pontoon] of floats.entries()) pontoon.position.set((i===0?-1:1)*(1.43+.26*s),-s*.98,0);
       body.position.set(0,-.54*s,-.985);
       lid.position.set(0,.59+1.33*s,-.985-.17*s);
-      lid.rotation.x = -.29*s;
+      lid.rotation.x = .19*s;
       board.position.set(0,.36+.55*s,-.975);
       optics.position.set(0,.605+.46*s,-.474+1.24*s);
       sensors.position.set(1.667+.54*s,0,-.95+.45*s);
@@ -105,7 +106,9 @@ export function createScene(canvas: HTMLCanvasElement): ExhibitScene {
       const a = azimuth(p)+yaw;
       const e = elevation(p)+pitch;
       const overview = 5.36+open*1.31;
-      const span = overview*wide + lens*.91 + chip*2.20 + probes*1.27;
+      // Leave extra room for the diagonal of the deck when manually turning.
+      const margin=smooth(.1,.48,Math.abs(yaw));
+      const span = (overview*wide + lens*.91 + chip*2.12 + probes*1.27)*(1+.11*margin);
       // As the camera approaches a part, recede the other layers in camera
       // space. Keep them in the frame until they have left the cutaway.
       if (detail > 0) {
