@@ -26,7 +26,7 @@ export function ExhibitHeader({ language, setLanguage, theme, setTheme, account,
   const items = [
     ["system", t("Устройство", "Құрылымы", "Inside RC-01")],
     ["gallery", t("Галерея", "Галерея", "Gallery")],
-    ["field", t("Сарыколь", "Сарыкөл", "Sarykol")],
+    ["field", t("Реки", "Өзендер", "Rivers")],
     ["join", t("Участие", "Қатысу", "Take part")],
   ];
   useEffect(() => {

@@ -8,6 +8,7 @@ import type { Language } from "@/lib/riverpulse-i18n";
 import { copy, usePortal } from "@/components/portal";
 import { Anatomy } from "./exhibit/anatomy";
 import { Opening } from "./exhibit/opening";
+import { RiverComparison } from "./exhibit/rivers";
 import { Photos } from "./exhibit/photos";
 
 const reduced = "(prefers-reduced-motion: reduce)";
@@ -87,7 +88,7 @@ export function WaterGuardLanding({ language, footer }: { language: Language; fo
           </div>
         </div>
         <div className="wg-rail">
-          <div className="wg-location"><MapPin size={17} strokeWidth={1.7}/>{t("Сарыколь","Сарыкөл","Sarykol")}</div>
+          <a href="#field" className="wg-location"><MapPin size={17} strokeWidth={1.7}/>{t("Астана · Сарыколь","Астана · Сарыкөл","Astana · Sarykol")}</a>
           <a href="#system" className="wg-down" aria-label={t("К устройству робота","Робот құрылымына","Scroll to the robot")}><ChevronDown size={22}/></a>
           <div className="wg-state">
             <RunStatus language={language} compact/>
@@ -101,18 +102,7 @@ export function WaterGuardLanding({ language, footer }: { language: Language; fo
     </div>
     <Anatomy language={language} still={still} showPhoto={id=>{setPhoto(id);dialog.current?.showModal();}} />
     <Photos language={language} index={photo} onSelect={setPhoto} dialog={dialog}/>
-    <section id="field" className="wg-field">
-      <img loading="lazy" src="/assets/sarykol.webp" alt={t("Излучина реки в степи, иллюстрация","Даладағы өзен иіні, иллюстрация","Illustration of a river winding through the steppe")}/>
-      <div>
-        <a className="wg-coords" href="https://www.google.com/maps/search/?api=1&query=42.535650%2C68.288398" target="_blank" rel="noopener noreferrer"><MapPin size={16}/>42.535650° N &nbsp; 68.288398° E</a>
-        <h2>{t("Сарыколь","Сарыкөл","Sarykol")}</h2>
-        <p>{t("Здесь, рядом с Сырдарьёй, мы испытали RC-01 на воде. На карте можно рассмотреть русло и места скопления мусора.",
-        "Біз RC-01 роботын Сырдария маңындағы Сарыкөлде сынадық. Картадан өзен арнасы мен қоқыс жиналатын жерлерді көруге болады.",
-        "We tested RC-01 on the water at Sarykol near the Syr Darya. Explore the river channel and see where litter collects.")}</p>
-        <Link className="wg-action" href={session ? "/map" : "/register?role=jury"}>{session ? t("Открыть карту","Картаны ашу","Open map") : t("Карта для гостей","Қонақтарға арналған карта","Guest map access")}</Link>
-      </div>
-      <small>{t("Иллюстрация","Иллюстрация","Illustration")}</small>
-    </section>
+    <RiverComparison language={language}/>
     <section className="wg-participate" id="join" aria-labelledby="wg-join-title">
       <div><h2 id="wg-join-title">{t("Участие","Қатысу","Take part")}</h2>
         <Link href={target} className="wg-action">{session ? t("Открыть платформу","Платформаны ашу","Open platform") : t("Присоединиться","Қосылу","Get started")}</Link>
